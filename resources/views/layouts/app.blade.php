@@ -8,7 +8,15 @@
     @hasSection('meta_keywords')<meta name="keywords" content="@yield('meta_keywords')">@endif
     <link rel="canonical" href="@yield('canonical', url()->current())">
     <meta name="robots" content="@yield('robots', 'index, follow')">
-    @php($googleVerification = \App\Http\Controllers\AdminSettingsController::googleSiteVerification())
+    @php
+        // Never let the optional verification tag break public pages
+        // (e.g. a partial deploy where layout and controller differ).
+        try {
+            $googleVerification = \App\Http\Controllers\AdminSettingsController::googleSiteVerification();
+        } catch (\Throwable) {
+            $googleVerification = null;
+        }
+    @endphp
     @if ($googleVerification)<meta name="google-site-verification" content="{{ $googleVerification }}">@endif
     <meta name="theme-color" content="#0b3d20">
     <link rel="icon" href="{{ url('/favicon-v2?v=2') }}" sizes="any">
