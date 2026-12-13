@@ -6,6 +6,8 @@ use App\Models\ApiMeeting;
 use App\Models\Event;
 use App\Models\Guide;
 use App\Models\Racecourse;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
@@ -73,23 +75,143 @@ class SiteController extends Controller
             ->values();
     }
 
-    public function schedule(?string $country = null): View
+    public function schedule(?string $country = null, ?Request $request = null): View
     {
-        $events = $this->upcomingMeetings($country);
+        $request ??= request();
+        $selectedDate = $this->parseScheduleDate($request->query('date'));
 
-        // Manually uploaded schedule (admin CRUD / CSV import).
-        // Drafts never appear publicly.
-        $manualEvents = Event::published()->with('racecourse')
-            ->where('ends_at', '>=', now())
-            ->when($country, fn ($q) => $q->where('country_code', strtoupper($country)))
-            ->orderBy('starts_at')
-            ->get();
+        if ($selectedDate) {
+            $events = $this->meetingsOnDate($country, $selectedDate);
+            $manualEvents = $this->manualEventsOnDate($country, $selectedDate);
+            [$previousDate, $nextDate] = $this->nearestScheduleDates($country, $selectedDate);
+        } else {
+            $events = $this->upcomingMeetings($country);
+
+            // Manually uploaded schedule (admin CRUD / CSV import).
+            // Drafts never appear publicly.
+            $manualEvents = Event::published()->with('racecourse')
+                ->where('ends_at', '>=', now())
+                ->when($country, fn ($q) => $q->where('country_code', strtoupper($country)))
+                ->orderBy('starts_at')
+                ->get();
+            $previousDate = $nextDate = null;
+        }
+
+        // Quick-pick buttons: today, tomorrow and the next five days.
+        // "Today" follows UK time, the earlier of the two markets.
+        $today = now('Europe/London')->startOfDay();
+        $dateOptions = collect(range(0, 6))->map(fn (int $i) => $today->copy()->addDays($i));
 
         return view('schedule', [
             'events' => $events,
             'manualEvents' => $manualEvents,
             'country' => $country ? strtoupper($country) : null,
+            'selectedDate' => $selectedDate,
+            'dateOptions' => $dateOptions,
+            'today' => $today,
+            'previousDate' => $previousDate,
+            'nextDate' => $nextDate,
         ]);
+    }
+
+    /** Strict YYYY-MM-DD only; anything else means "no date filter". */
+    private function parseScheduleDate(mixed $value): ?Carbon
+    {
+        if (! is_string($value) || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+            return null;
+        }
+
+        try {
+            $date = Carbon::createFromFormat('!Y-m-d', $value);
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return $date && $date->format('Y-m-d') === $value ? $date : null;
+    }
+
+    /** Synced meetings on one calendar date (their local meeting date). */
+    private function meetingsOnDate(?string $country, Carbon $date)
+    {
+        if (! Schema::hasTable('api_meetings')) {
+            return collect();
+        }
+
+        return ApiMeeting::query()
+            ->whereDate('meeting_date', $date->toDateString())
+            ->when($country, fn ($q) => $q->where(
+                'country_code',
+                strtoupper($country) === 'UK' ? 'gb' : 'us'
+            ))
+            ->orderBy('venue_name')
+            ->get();
+    }
+
+    /**
+     * Manual events covering the chosen date in each event's own timezone,
+     * so a US evening meeting is not shifted onto the wrong day and
+     * multi-day festivals appear on every day they run.
+     */
+    private function manualEventsOnDate(?string $country, Carbon $date)
+    {
+        $day = $date->toDateString();
+
+        return Event::published()->with('racecourse')
+            ->when($country, fn ($q) => $q->where('country_code', strtoupper($country)))
+            // Wide UTC window first; exact local-date check in PHP below.
+            ->where('starts_at', '<', $date->copy()->addDays(2))
+            ->where('ends_at', '>=', $date->copy()->subDay())
+            ->orderBy('starts_at')
+            ->get()
+            ->filter(function (Event $event) use ($day) {
+                $tz = $event->effectiveTimezone();
+
+                return $event->starts_at->copy()->setTimezone($tz)->toDateString() <= $day
+                    && $event->ends_at->copy()->setTimezone($tz)->toDateString() >= $day;
+            })
+            ->values();
+    }
+
+    /**
+     * Closest dates before/after the chosen one that actually have a
+     * meeting or event, for the empty-state links. Dataset is small
+     * (daily meetings + major fixtures), so a plain scan is fine.
+     *
+     * @return array{0: ?Carbon, 1: ?Carbon}
+     */
+    private function nearestScheduleDates(?string $country, Carbon $date): array
+    {
+        $day = $date->toDateString();
+        $dates = collect();
+
+        Event::published()->with('racecourse')
+            ->when($country, fn ($q) => $q->where('country_code', strtoupper($country)))
+            ->get()
+            ->each(function (Event $event) use ($dates) {
+                $tz = $event->effectiveTimezone();
+                $dates->push($event->starts_at->copy()->setTimezone($tz)->toDateString());
+                $dates->push($event->ends_at->copy()->setTimezone($tz)->toDateString());
+            });
+
+        if (Schema::hasTable('api_meetings')) {
+            ApiMeeting::query()
+                ->when($country, fn ($q) => $q->where(
+                    'country_code',
+                    strtoupper($country) === 'UK' ? 'gb' : 'us'
+                ))
+                ->pluck('meeting_date')
+                ->each(fn ($d) => $dates->push(Carbon::parse($d)->toDateString()));
+        }
+
+        $dates = $dates->unique()->sort()->values();
+
+        $previous = $dates->filter(fn (string $d) => $d < $day)->last();
+        $next = $dates->first(fn (string $d) => $d > $day);
+
+        return [
+            $previous ? Carbon::createFromFormat('!Y-m-d', $previous) : null,
+            $next ? Carbon::createFromFormat('!Y-m-d', $next) : null,
+        ];
     }
 
     public function events(): View

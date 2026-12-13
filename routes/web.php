@@ -6,12 +6,13 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminEventController;
 use App\Http\Controllers\AdminGuideController;
 use App\Http\Controllers\SiteController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [SiteController::class, 'home'])->name('home');
 Route::get('/schedule', [SiteController::class, 'schedule'])->name('schedule');
-Route::get('/uk/schedule', fn () => app(SiteController::class)->schedule('uk'))->name('schedule.uk');
-Route::get('/us/schedule', fn () => app(SiteController::class)->schedule('us'))->name('schedule.us');
+Route::get('/uk/schedule', fn (Request $request) => app(SiteController::class)->schedule('uk', $request))->name('schedule.uk');
+Route::get('/us/schedule', fn (Request $request) => app(SiteController::class)->schedule('us', $request))->name('schedule.us');
 Route::get('/events', [SiteController::class, 'events'])->name('events');
 Route::get('/events/{slug}', [SiteController::class, 'event'])->name('events.show');
 Route::get('/racecourses/{slug}', [SiteController::class, 'racecourse'])->name('racecourses.show');
