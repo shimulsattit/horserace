@@ -121,7 +121,6 @@
     <div class="footer-bar">
         <div class="container footer-bar-inner">
             <p class="footer-copyright">© {{ date('Y') }} RaceDay Journal. All rights reserved.</p>
-            <p class="footer-disclaimer">Independent guide — not an official racecourse or event website, and not affiliated with any racecourse or event organiser. Some links are affiliate links; we may earn a commission at no extra cost to you.</p>
         </div>
     </div>
 </footer>

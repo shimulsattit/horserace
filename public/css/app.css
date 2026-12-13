@@ -306,7 +306,6 @@ main>.ad-slot{width:calc(100% - (var(--gutter)*2))}
 .footer-bar{border-top:1px solid rgba(255,255,255,.16);margin-top:36px;padding:18px 0 22px;background:rgba(0,0,0,.18)}
 .footer-bar-inner{display:grid;gap:6px}
 .footer-copyright{margin:0;color:#fff;font-family:Arial,sans-serif;font-size:.92rem;font-weight:bold}
-.footer-disclaimer{margin:0;color:#9db8a5;font-size:.86rem;max-width:980px}
 .trust-updated{color:var(--muted);font-family:Arial,sans-serif;font-size:.9rem;margin:0 0 18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .trust-article .prose h2{color:var(--green-dark);margin-top:1.6em}
 .trust-article .prose ul{padding-left:1.25em}
