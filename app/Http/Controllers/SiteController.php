@@ -22,8 +22,15 @@ class SiteController extends Controller
         $us = $meetings->where('country_code', 'us')->take(4);
         $guides = Guide::published()->orderByDesc('is_featured')->orderByDesc('published_at')->take(6)->get();
         $fixtures = Event::published()->with('racecourse')->orderBy('starts_at')->get();
+        // Manually uploaded upcoming events (incl. curated major fixtures).
+        // Shown on the homepage when no synced meetings are listed, so the
+        // "Today & Upcoming" and UK/US sections are never bare empty text.
+        $upcomingEvents = $fixtures->filter(fn (Event $e) => $e->ends_at >= now())->values();
+        $ukEvents = $upcomingEvents->where('country_code', 'UK')->take(2)->values();
+        $usEvents = $upcomingEvents->where('country_code', 'US')->take(2)->values();
+        $upcomingEvents = $upcomingEvents->take(6)->values();
 
-        return view('home', compact('upcoming', 'uk', 'us', 'guides', 'fixtures'));
+        return view('home', compact('upcoming', 'uk', 'us', 'guides', 'fixtures', 'upcomingEvents', 'ukEvents', 'usEvents'));
     }
 
     /** Real meetings from today onward, soonest first. Empty until first sync. */

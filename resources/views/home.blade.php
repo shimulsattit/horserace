@@ -42,37 +42,83 @@
         <h2>Today &amp; Upcoming Races</h2>
         <a href="{{ route('schedule') }}">Full schedule →</a>
     </div>
-    <div class="card-grid">
-        @forelse ($upcoming as $event)
-            @include('partials.meeting-card', ['meeting' => $event])
-        @empty
-            <p>No upcoming races are listed yet. Check back soon.</p>
-        @endforelse
-    </div>
+    @if ($upcoming->isNotEmpty())
+        <div class="card-grid">
+            @foreach ($upcoming as $event)
+                @include('partials.meeting-card', ['meeting' => $event])
+            @endforeach
+        </div>
+    @elseif ($upcomingEvents->isNotEmpty())
+        <p class="section-note">No meetings are listed for today yet — here are the next major events on the calendar.</p>
+        <div class="card-grid">
+            @foreach ($upcomingEvents as $event)
+                @include('partials.event-card', ['event' => $event])
+            @endforeach
+        </div>
+    @else
+        <div class="empty-state">
+            <svg class="empty-state-pattern" viewBox="0 0 640 640" aria-hidden="true"><g fill="none" stroke="#c9a227" stroke-opacity=".45" stroke-width="3"><ellipse cx="560" cy="600" rx="460" ry="300"/><ellipse cx="560" cy="600" rx="340" ry="215"/><ellipse cx="560" cy="600" rx="225" ry="135"/></g></svg>
+            <p class="empty-state-icon" aria-hidden="true">🏇</p>
+            <h3>The next race days are being added</h3>
+            <p>Our manually updated schedule is refreshed every day. In the meantime, explore the major events and visitor guides to plan your next race day.</p>
+            <div class="empty-state-actions">
+                <a class="btn btn-primary" href="{{ route('events') }}">Major Events</a>
+                <a class="btn btn-secondary" href="{{ route('guides') }}">Read the Guides</a>
+            </div>
+        </div>
+    @endif
 </section>
 
 @include('partials.affiliate-disclosure')
 @include('partials.ad-slot')
 
 <section class="container section two-col">
-    <div>
+    <div class="country-panel">
         <div class="section-head"><h2>UK Racing</h2><a href="{{ route('schedule.uk') }}">UK schedule →</a></div>
         <div class="card-stack">
-            @forelse ($uk as $event)
-                @include('partials.meeting-card', ['meeting' => $event])
-            @empty
-                <p>No upcoming UK races listed.</p>
-            @endforelse
+            @if ($uk->isNotEmpty())
+                @foreach ($uk as $event)
+                    @include('partials.meeting-card', ['meeting' => $event])
+                @endforeach
+            @elseif ($ukEvents->isNotEmpty())
+                @foreach ($ukEvents as $event)
+                    @include('partials.event-card', ['event' => $event])
+                @endforeach
+            @else
+                <div class="empty-state empty-state-small">
+                    <p class="empty-state-icon" aria-hidden="true">🏇</p>
+                    <h3>No UK races listed yet</h3>
+                    <p>New UK meetings are added as fixtures are confirmed.</p>
+                    <div class="empty-state-actions">
+                        <a class="btn btn-primary" href="{{ route('events') }}">Major Events</a>
+                        <a class="btn btn-secondary" href="{{ route('guides') }}">UK Guides</a>
+                    </div>
+                </div>
+            @endif
         </div>
     </div>
-    <div>
+    <div class="country-panel">
         <div class="section-head"><h2>US Racing</h2><a href="{{ route('schedule.us') }}">US schedule →</a></div>
         <div class="card-stack">
-            @forelse ($us as $event)
-                @include('partials.meeting-card', ['meeting' => $event])
-            @empty
-                <p>No upcoming US races listed.</p>
-            @endforelse
+            @if ($us->isNotEmpty())
+                @foreach ($us as $event)
+                    @include('partials.meeting-card', ['meeting' => $event])
+                @endforeach
+            @elseif ($usEvents->isNotEmpty())
+                @foreach ($usEvents as $event)
+                    @include('partials.event-card', ['event' => $event])
+                @endforeach
+            @else
+                <div class="empty-state empty-state-small">
+                    <p class="empty-state-icon" aria-hidden="true">🏇</p>
+                    <h3>No US races listed yet</h3>
+                    <p>New US meetings are added as fixtures are confirmed.</p>
+                    <div class="empty-state-actions">
+                        <a class="btn btn-primary" href="{{ route('events') }}">Major Events</a>
+                        <a class="btn btn-secondary" href="{{ route('guides') }}">US Guides</a>
+                    </div>
+                </div>
+            @endif
         </div>
     </div>
 </section>
