@@ -30,10 +30,30 @@ class AdminEventController extends Controller
         'focus_keyword', 'status', 'is_featured',
     ];
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $filters = [
+            'q' => trim((string) $request->query('q', '')),
+            'status' => (string) $request->query('status', ''),
+            'country' => (string) $request->query('country', ''),
+        ];
+
+        $events = Event::with('racecourse')
+            ->when($filters['q'] !== '', fn ($query) => $query->where(
+                fn ($sub) => $sub->where('name', 'like', '%'.$filters['q'].'%')
+                    ->orWhere('slug', 'like', '%'.$filters['q'].'%')
+            ))
+            ->when(in_array($filters['status'], ['draft', 'published'], true),
+                fn ($query) => $query->where('status', $filters['status']))
+            ->when(in_array($filters['country'], ['UK', 'US'], true),
+                fn ($query) => $query->where('country_code', $filters['country']))
+            ->orderBy('starts_at')
+            ->get();
+
         return view('admin.events.index', [
-            'events' => Event::with('racecourse')->orderBy('starts_at')->get(),
+            'events' => $events,
+            'filters' => $filters,
+            'totalEvents' => Event::count(),
             'csvColumns' => self::CSV_COLUMNS,
             'importReport' => session('import_report'),
         ]);

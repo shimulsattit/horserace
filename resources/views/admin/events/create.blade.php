@@ -1,18 +1,9 @@
-@extends('layouts.app')
+@extends('admin.layout')
 
 @section('title', 'Add Event | RaceDay Journal Admin')
-@section('robots', 'noindex, nofollow')
+@section('heading', 'Add Event')
+@section('subheading', 'Add a race meeting or festival to the schedule manually.')
 
 @section('content')
-<div class="container section">
-    <h1>Add event manually</h1>
-    @if ($errors->any())
-        <div class="alert alert-error">
-            <ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
-        </div>
-    @endif
-    <section class="admin-panel">
-        @include('admin.events._form', ['action' => route('admin.manual-events.store'), 'method' => 'POST'])
-    </section>
-</div>
+@include('admin.events._form', ['action' => route('admin.manual-events.store'), 'method' => 'POST'])
 @endsection

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ApiMeeting;
 use App\Models\Event;
+use App\Models\Guide;
 use App\Models\Setting;
 use App\Services\FormFavClient;
 use Illuminate\Support\Facades\Schema;
@@ -24,6 +25,18 @@ class AdminController extends Controller
 
         return view('admin.index', [
             'events' => $events,
+            'stats' => [
+                'total' => $events->count(),
+                'published' => $events->filter->isPublished()->count(),
+                'draft' => $events->reject->isPublished()->count(),
+                'featured' => $events->where('is_featured', true)->count(),
+                'upcoming' => $events->filter(fn (Event $event) => $event->isPublished() && $event->ends_at->gte(now()))->count(),
+                'guides' => Schema::hasTable('guides') ? Guide::count() : 0,
+            ],
+            'upcomingEvents' => $events
+                ->filter(fn (Event $event) => $event->ends_at->gte(now()))
+                ->take(6)
+                ->values(),
             'defaultUrl' => Setting::get('default_affiliate_url', 'https://example.com/watch-live'),
             'defaultText' => Setting::get('default_button_text', 'Watch Live'),
             // Data-source status only — the API key itself is never displayed.
