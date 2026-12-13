@@ -38,6 +38,10 @@ class SeoTest extends TestCase
             $this->assertNotEmpty($d[1] ?? null, "Missing meta description on {$url}");
             $this->assertSame(1, substr_count($html, '<h1'), "Expected one H1 on {$url}");
             $this->assertStringContainsString('rel="canonical"', $html, "Missing canonical on {$url}");
+            // Blade treats @context as a directive even inside a PHP string;
+            // the JSON-LD key must survive compilation intact.
+            $this->assertMatchesRegularExpression('/"@context"\s*:\s*"https:\/\/schema\.org"/', $html, "Broken JSON-LD @context on {$url}");
+            $this->assertStringNotContainsString('__contextArgs', $html, "Blade @context leak on {$url}");
 
             $titles[] = $t[1];
             $metas[] = $d[1];
