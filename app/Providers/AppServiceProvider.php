@@ -27,10 +27,13 @@ class AppServiceProvider extends ServiceProvider
         View::composer('layouts.app', function ($view) {
             try {
                 $code = AdminSettingsController::googleSiteVerification();
+                $contactEmail = AdminSettingsController::contactEmail();
             } catch (\Throwable) {
                 $code = null;
+                $contactEmail = AdminSettingsController::DEFAULT_CONTACT_EMAIL;
             }
             $view->with('googleVerification', $code);
+            $view->with('contactEmail', $contactEmail);
         });
     }
 }

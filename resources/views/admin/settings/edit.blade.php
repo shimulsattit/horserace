@@ -1,7 +1,7 @@
 @extends('admin.layout')
 @section('title', 'Site Settings')
 @section('heading', 'Site Settings')
-@section('subheading', 'Homepage hero image and text, Search Console verification')
+@section('subheading', 'Homepage hero, Search Console verification, contact email')
 @section('content')
 <form method="POST" action="{{ route('admin.settings.update') }}" enctype="multipart/form-data">
     @csrf @method('PUT')
@@ -68,6 +68,18 @@
                 @else
                     <span class="field-help">No code saved yet, so no verification meta tag is shown. You can also set GOOGLE_SITE_VERIFICATION in the server .env instead; this box takes priority.</span>
                 @endif
+            </div>
+        </div>
+    </section>
+    <section class="card form-section">
+        <div class="form-section-head"><span class="step">4</span><h2>Contact email</h2></div>
+        <p class="card-sub">Shown on the Contact page, in the footer, and on the About, Privacy, Terms, Affiliate Disclosure and Editorial Policy pages, with a mailto link. Use a monitored inbox you check regularly.</p>
+        <div class="form-grid">
+            <div class="field span-2">
+                <label for="contact_email">Contact email</label>
+                <input id="contact_email" type="email" name="contact_email" value="{{ old('contact_email', $settings['contact_email']) }}" maxlength="255" placeholder="hello@racedayjournal.com" class="{{ $errors->has('contact_email') ? 'is-invalid' : '' }}">
+                @error('contact_email')<span class="error-text">{{ $message }}</span>@enderror
+                <span class="field-help">Default is hello@racedayjournal.com. Clearing this box falls back to CONTACT_EMAIL in the server .env, then to the default.</span>
             </div>
         </div>
     </section>

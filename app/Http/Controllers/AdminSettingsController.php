@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 /** Site settings: homepage hero image + text. Admin-only via routes. */
 class AdminSettingsController extends Controller {
+    public const DEFAULT_CONTACT_EMAIL = 'hello@racedayjournal.com';
     public const DEFAULTS = [
         'hero_eyebrow' => 'Independent racing guide',
         'hero_heading' => 'UK & US Horse Racing Schedule, Events and Race Guides',
@@ -21,6 +22,7 @@ class AdminSettingsController extends Controller {
         $settings['hero_image_path'] = Setting::get('hero_image_path');
         $settings['hero_image_alt'] = Setting::get('hero_image_alt');
         $settings['google_site_verification'] = Setting::get('google_site_verification');
+        $settings['contact_email'] = self::contactEmail();
         return view('admin.settings.edit', ['settings' => $settings, 'heroImage' => self::heroImageUrl()]);
     }
     public function update(Request $request): RedirectResponse {
@@ -35,6 +37,7 @@ class AdminSettingsController extends Controller {
             'hero_image_alt' => ['nullable','string','max:255'],
             'remove_hero_image' => ['nullable','boolean'],
             'google_site_verification' => ['nullable','string','max:500'],
+            'contact_email' => ['nullable','email','max:255'],
         ]);
         // Accept either the bare code or the whole <meta ...> tag pasted
         // from Search Console; store only the code itself.
@@ -48,6 +51,7 @@ class AdminSettingsController extends Controller {
             ]);
         }
         Setting::set('google_site_verification', $verification ?: null);
+        Setting::set('contact_email', trim((string) ($data['contact_email'] ?? '')) ?: null);
         foreach (array_keys(self::DEFAULTS) as $key) {
             Setting::set($key, trim((string) ($data[$key] ?? '')) ?: self::DEFAULTS[$key]);
         }
@@ -77,6 +81,14 @@ class AdminSettingsController extends Controller {
         $code = Setting::get('google_site_verification') ?: config('seo.google_site_verification');
         $code = trim((string) $code);
         return $code !== '' ? $code : null;
+    }
+    /** Contact email: admin setting wins, then .env CONTACT_EMAIL, then default. */
+    public static function contactEmail(): string {
+        foreach ([Setting::get('contact_email'), config('adsense.contact_email')] as $email) {
+            $email = trim((string) $email);
+            if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) return $email;
+        }
+        return self::DEFAULT_CONTACT_EMAIL;
     }
     public static function heroText(string $key): string {
         return Setting::get($key, self::DEFAULTS[$key] ?? '') ?? '';

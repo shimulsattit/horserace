@@ -111,13 +111,8 @@
         </nav>
         <div class="footer-contact">
             <h3>Get in Touch</h3>
-            @if (config('adsense.contact_email'))
-                <p>Corrections, questions and partnership enquiries:</p>
-                <p><a class="footer-email" href="mailto:{{ config('adsense.contact_email') }}">{{ config('adsense.contact_email') }}</a></p>
-            @else
-                <p>Corrections, questions and partnership enquiries:</p>
-                <p><a class="footer-email" href="{{ url('/contact') }}">Contact the team →</a></p>
-            @endif
+            <p>Corrections, questions and partnership enquiries:</p>
+            <p><a class="footer-email" href="mailto:{{ $contactEmail ?? 'hello@racedayjournal.com' }}">{{ $contactEmail ?? 'hello@racedayjournal.com' }}</a></p>
             <p class="footer-contact-note">Race times can change — always confirm with the racecourse before travelling.</p>
         </div>
     </div>

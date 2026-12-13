@@ -26,13 +26,11 @@ class TrustPagesTest extends TestCase
             ->assertSee('CCPA');
     }
 
-    public function test_contact_page_shows_email_or_honest_fallback(): void
+    public function test_contact_page_shows_contact_email(): void
     {
-        $response = $this->get('/contact')->assertOk();
-        if (config('adsense.contact_email')) {
-            $response->assertSee(config('adsense.contact_email'));
-        } else {
-            $response->assertSee('Contact inbox opening soon');
-        }
+        // Admin setting, then .env CONTACT_EMAIL, then hello@racedayjournal.com.
+        $this->get('/contact')->assertOk()
+            ->assertSee('mailto:', false)
+            ->assertSee('@racedayjournal.com');
     }
 }
