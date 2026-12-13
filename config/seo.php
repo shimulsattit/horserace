@@ -21,6 +21,11 @@
 */
 
 return [
+    // Google Search Console HTML-tag verification code. Set in .env as
+    // GOOGLE_SITE_VERIFICATION, or in Admin > Site Settings (which wins).
+    // Empty = no verification meta tag is rendered.
+    'google_site_verification' => env('GOOGLE_SITE_VERIFICATION'),
+
     'pages' => [
         'home' => [
             'url' => '/',

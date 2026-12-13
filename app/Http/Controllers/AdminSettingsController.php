@@ -20,6 +20,7 @@ class AdminSettingsController extends Controller {
         $settings['hero_image_url'] = Setting::get('hero_image_url');
         $settings['hero_image_path'] = Setting::get('hero_image_path');
         $settings['hero_image_alt'] = Setting::get('hero_image_alt');
+        $settings['google_site_verification'] = Setting::get('google_site_verification');
         return view('admin.settings.edit', ['settings' => $settings, 'heroImage' => self::heroImageUrl()]);
     }
     public function update(Request $request): RedirectResponse {
@@ -33,7 +34,20 @@ class AdminSettingsController extends Controller {
             'hero_image_url' => ['nullable','url','max:2048'],
             'hero_image_alt' => ['nullable','string','max:255'],
             'remove_hero_image' => ['nullable','boolean'],
+            'google_site_verification' => ['nullable','string','max:500'],
         ]);
+        // Accept either the bare code or the whole <meta ...> tag pasted
+        // from Search Console; store only the code itself.
+        $verification = trim((string) ($data['google_site_verification'] ?? ''));
+        if (preg_match('/content=["\']([^"\']+)["\']/i', $verification, $m)) {
+            $verification = trim($m[1]);
+        }
+        if ($verification !== '' && ! preg_match('/^[A-Za-z0-9_-]+$/', $verification)) {
+            return back()->withInput()->withErrors([
+                'google_site_verification' => 'Paste the verification code only, or the full meta tag from Search Console.',
+            ]);
+        }
+        Setting::set('google_site_verification', $verification ?: null);
         foreach (array_keys(self::DEFAULTS) as $key) {
             Setting::set($key, trim((string) ($data[$key] ?? '')) ?: self::DEFAULTS[$key]);
         }
@@ -57,6 +71,12 @@ class AdminSettingsController extends Controller {
         $path = Setting::get('hero_image_path');
         if ($path) return Storage::disk('public')->url($path);
         return Setting::get('hero_image_url') ?: null;
+    }
+    /** Search Console code: admin setting wins over the .env value. */
+    public static function googleSiteVerification(): ?string {
+        $code = Setting::get('google_site_verification') ?: config('seo.google_site_verification');
+        $code = trim((string) $code);
+        return $code !== '' ? $code : null;
     }
     public static function heroText(string $key): string {
         return Setting::get($key, self::DEFAULTS[$key] ?? '') ?? '';

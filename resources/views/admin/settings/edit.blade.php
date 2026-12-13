@@ -1,7 +1,7 @@
 @extends('admin.layout')
 @section('title', 'Site Settings')
 @section('heading', 'Site Settings')
-@section('subheading', 'Homepage hero image and text')
+@section('subheading', 'Homepage hero image and text, Search Console verification')
 @section('content')
 <form method="POST" action="{{ route('admin.settings.update') }}" enctype="multipart/form-data">
     @csrf @method('PUT')
@@ -53,6 +53,22 @@
                 <input id="hero_button_primary_text" type="text" name="hero_button_primary_text" value="{{ old('hero_button_primary_text', $settings['hero_button_primary_text']) }}" maxlength="60"></div>
             <div class="field"><label for="hero_button_secondary_text">Secondary button text</label>
                 <input id="hero_button_secondary_text" type="text" name="hero_button_secondary_text" value="{{ old('hero_button_secondary_text', $settings['hero_button_secondary_text']) }}" maxlength="60"></div>
+        </div>
+    </section>
+    <section class="card form-section">
+        <div class="form-section-head"><span class="step">3</span><h2>Google Search Console verification</h2></div>
+        <p class="card-sub">In Google Search Console, add a URL-prefix property for <strong>{{ url('/') }}</strong>, choose the <strong>HTML tag</strong> method, and paste the code (or the whole meta tag) here. Save, then click Verify in Search Console. After verifying, submit the sitemap: <strong>{{ url('/sitemap.xml') }}</strong></p>
+        <div class="form-grid">
+            <div class="field span-2">
+                <label for="google_site_verification">Verification code</label>
+                <input id="google_site_verification" type="text" name="google_site_verification" value="{{ old('google_site_verification', $settings['google_site_verification']) }}" maxlength="500" placeholder="e.g. abcDEF123_-xyz  (or paste the full &lt;meta name=&quot;google-site-verification&quot; …&gt; tag)" class="{{ $errors->has('google_site_verification') ? 'is-invalid' : '' }}">
+                @error('google_site_verification')<span class="error-text">{{ $message }}</span>@enderror
+                @if (! empty($settings['google_site_verification']))
+                    <span class="field-help">A verification code is saved and the meta tag is live in the site &lt;head&gt;. Leave it in place — removing it can un-verify the property.</span>
+                @else
+                    <span class="field-help">No code saved yet, so no verification meta tag is shown. You can also set GOOGLE_SITE_VERIFICATION in the server .env instead; this box takes priority.</span>
+                @endif
+            </div>
         </div>
     </section>
     <div class="sticky-actions">

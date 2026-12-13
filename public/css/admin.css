@@ -129,6 +129,7 @@ table.admin-table{width:100%;border-collapse:collapse;font-size:.92rem;min-width
 .field label,.field-label{font-weight:700;font-size:.9rem}
 .field .help{color:var(--muted);font-size:.82rem;margin:0}
 .field .error-text{color:var(--red);font-size:.83rem;font-weight:600}
+.field .field-help{color:var(--muted);font-size:.83rem}
 input[type=text],input[type=url],input[type=email],input[type=password],input[type=datetime-local],
 input[type=file],select,textarea{width:100%;padding:10px 12px;border:1.5px solid #d8d2bd;border-radius:10px;
   font-family:var(--font);font-size:.94rem;background:#fff;color:var(--ink)}
