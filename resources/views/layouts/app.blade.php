@@ -8,8 +8,10 @@
     @hasSection('meta_keywords')<meta name="keywords" content="@yield('meta_keywords')">@endif
     <link rel="canonical" href="@yield('canonical', url()->current())">
     <meta name="robots" content="@yield('robots', 'index, follow')">
-    <meta name="theme-color" content="#14532d">
-    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <meta name="theme-color" content="#0b3d20">
+    <link rel="icon" href="{{ url('/favicon.ico') }}" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url('/favicon-32.png') }}">
+    <link rel="apple-touch-icon" sizes="192x192" href="{{ url('/apple-touch-icon.png') }}">
     <meta property="og:site_name" content="RaceDay Journal">
     <meta property="og:locale" content="en_GB">
     <meta property="og:type" content="@yield('og_type', 'website')">
@@ -44,7 +46,7 @@
                 '@id' => url('/').'#organization',
                 'name' => 'RaceDay Journal',
                 'url' => url('/'),
-                'logo' => asset('images/og-default.png'),
+                'logo' => url('/images/logo-mark.png'),
             ],
         ],
     ], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
@@ -61,7 +63,7 @@
 <header class="site-header">
     <div class="container header-inner">
         <a class="brand" href="{{ route('home') }}">
-            <span class="brand-mark" aria-hidden="true">🏇</span>
+            <img class="brand-logo" src="{{ url('/images/logo-mark.png') }}" alt="RaceDay Journal logo" width="44" height="44">
             <span>RaceDay <strong>Journal</strong></span>
         </a>
         <nav class="main-nav" aria-label="Main navigation">
@@ -81,7 +83,10 @@
 <footer class="site-footer">
     <div class="container footer-grid">
         <div>
-            <p class="footer-brand">RaceDay Journal</p>
+            <p class="footer-brand">
+                <img class="footer-logo" src="{{ url('/images/logo-mark.png') }}" alt="RaceDay Journal logo" width="40" height="40" loading="lazy">
+                <span>RaceDay <strong>Journal</strong></span>
+            </p>
             <p>Independent guide to UK &amp; US horse racing schedules, major events and race-day visitor information. Not an official racecourse or event website.</p>
         </div>
         <nav aria-label="Explore">

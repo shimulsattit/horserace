@@ -68,6 +68,21 @@ Route::get('/images/og-default.png', function () {
     ]);
 })->name('og-image');
 
+// Brand assets (logo + favicons), embedded as base64 text for the same
+// reason: binary files cannot travel through the git snapshot deploy, so
+// a plain `git pull` on the server is enough to publish the logo.
+$brandAsset = function (string $file, string $type) {
+    $encoded = file_get_contents(resource_path('brand/'.$file));
+    return response(base64_decode($encoded), 200, [
+        'Content-Type' => $type,
+        'Cache-Control' => 'public, max-age=2592000, immutable',
+    ]);
+};
+Route::get('/images/logo-mark.png', fn () => $brandAsset('logo-mark.b64.txt', 'image/png'))->name('brand.logo');
+Route::get('/favicon.ico', fn () => $brandAsset('favicon-ico.b64.txt', 'image/x-icon'))->name('brand.favicon');
+Route::get('/favicon-32.png', fn () => $brandAsset('favicon-32.b64.txt', 'image/png'))->name('brand.favicon32');
+Route::get('/apple-touch-icon.png', fn () => $brandAsset('favicon-192.b64.txt', 'image/png'))->name('brand.apple-touch-icon');
+
 // ads.txt: only published once a real AdSense publisher ID is configured.
 Route::get('/ads.txt', function () {
     $publisher = config('adsense.publisher_id');
