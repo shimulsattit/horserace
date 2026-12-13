@@ -34,3 +34,13 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::post('/admin/events/{event}', [AdminController::class, 'updateEvent'])->name('admin.events.update');
     Route::post('/admin/default', [AdminController::class, 'updateDefault'])->name('admin.default.update');
 });
+
+// Social share image, served from an embedded copy so deployments that
+// cannot upload binary files still have a working og:image.
+Route::get('/images/og-default.png', function () {
+    $encoded = file_get_contents(resource_path('og-default.b64.txt'));
+    return response(base64_decode($encoded), 200, [
+        'Content-Type' => 'image/png',
+        'Cache-Control' => 'public, max-age=2592000',
+    ]);
+})->name('og-image');
