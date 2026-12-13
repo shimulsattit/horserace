@@ -82,12 +82,12 @@
 
 <footer class="site-footer">
     <div class="container footer-grid">
-        <div>
-            <p class="footer-brand">
-                <img class="footer-logo" src="{{ url('/images/logo-v2?v=2') }}" alt="RaceDay Journal logo" width="40" height="40" loading="lazy">
+        <div class="footer-about">
+            <a class="footer-brand" href="{{ route('home') }}">
+                <img class="footer-logo" src="{{ url('/images/logo-v2?v=2') }}" alt="RaceDay Journal logo" width="44" height="44" loading="lazy">
                 <span>RaceDay <strong>Journal</strong></span>
-            </p>
-            <p>Independent guide to UK &amp; US horse racing schedules, major events and race-day visitor information. Not an official racecourse or event website.</p>
+            </a>
+            <p>Independent guide to UK &amp; US horse racing schedules, major events, racecourses and race-day visitor information — tickets, travel, dress codes and how to watch legally. No betting, no tips, no odds.</p>
         </div>
         <nav aria-label="Explore">
             <h3>Explore</h3>
@@ -106,10 +106,23 @@
             <a href="{{ url('/affiliate-disclosure') }}">Affiliate Disclosure</a>
             <a href="{{ url('/editorial-policy') }}">Editorial Policy</a>
         </nav>
+        <div class="footer-contact">
+            <h3>Get in Touch</h3>
+            @if (config('adsense.contact_email'))
+                <p>Corrections, questions and partnership enquiries:</p>
+                <p><a class="footer-email" href="mailto:{{ config('adsense.contact_email') }}">{{ config('adsense.contact_email') }}</a></p>
+            @else
+                <p>Corrections, questions and partnership enquiries:</p>
+                <p><a class="footer-email" href="{{ url('/contact') }}">Contact the team →</a></p>
+            @endif
+            <p class="footer-contact-note">Race times can change — always confirm with the racecourse before travelling.</p>
+        </div>
     </div>
-    <div class="container footer-note">
-        <p>Some links are affiliate links; we may earn a commission at no extra cost to you. Race times can change — always confirm with the racecourse.</p>
-        <p>© {{ date('Y') }} RaceDay Journal. Independent guide — not affiliated with any racecourse or event organiser.</p>
+    <div class="footer-bar">
+        <div class="container footer-bar-inner">
+            <p class="footer-copyright">© {{ date('Y') }} RaceDay Journal. All rights reserved.</p>
+            <p class="footer-disclaimer">Independent guide — not an official racecourse or event website, and not affiliated with any racecourse or event organiser. Some links are affiliate links; we may earn a commission at no extra cost to you.</p>
+        </div>
     </div>
 </footer>
 

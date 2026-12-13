@@ -289,3 +289,34 @@ main>.ad-slot{width:calc(100% - (var(--gutter)*2))}
 }
 .container.narrow{max-width:var(--container)}
 .container.narrow>*{max-width:900px}
+
+/* Footer redesign + trust pages */
+.site-footer{margin-top:56px;padding:48px 0 0}
+.footer-grid{grid-template-columns:2.2fr 1fr 1.2fr 1.4fr;gap:36px;align-items:start}
+.footer-brand{text-decoration:none}
+.footer-logo{width:44px;height:44px;flex:0 0 44px}
+.footer-about p{color:#c7d8cb;font-size:.97rem;max-width:420px}
+.site-footer h3{margin:4px 0 14px}
+.site-footer nav a{padding:3px 0;transition:color .15s ease,transform .15s ease}
+.site-footer nav a:hover{color:var(--gold);transform:translateX(2px)}
+.footer-contact p{color:#c7d8cb;font-size:.95rem;margin:6px 0}
+.footer-email{color:#fff;font-family:Arial,sans-serif;font-weight:bold;text-decoration:none;word-break:break-all}
+.footer-email:hover{color:var(--gold);text-decoration:underline}
+.footer-contact-note{color:#9db8a5!important;font-size:.88rem!important}
+.footer-bar{border-top:1px solid rgba(255,255,255,.16);margin-top:36px;padding:18px 0 22px;background:rgba(0,0,0,.18)}
+.footer-bar-inner{display:grid;gap:6px}
+.footer-copyright{margin:0;color:#fff;font-family:Arial,sans-serif;font-size:.92rem;font-weight:bold}
+.footer-disclaimer{margin:0;color:#9db8a5;font-size:.86rem;max-width:980px}
+.trust-updated{color:var(--muted);font-family:Arial,sans-serif;font-size:.9rem;margin:0 0 18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.trust-article .prose h2{color:var(--green-dark);margin-top:1.6em}
+.trust-article .prose ul{padding-left:1.25em}
+.trust-article .prose li{margin:7px 0}
+.contact-card{background:#fff;border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:var(--radius);padding:22px 24px;margin:0 0 26px;box-shadow:0 2px 10px rgba(20,60,35,.06)}
+.contact-card h2{margin-top:0!important}
+.contact-note{color:var(--muted);font-size:.94rem}
+.trust-nav-link{display:block;padding:9px 12px;margin:2px -12px;border-radius:9px;color:var(--ink);text-decoration:none;font-family:Arial,sans-serif;font-size:.96rem}
+.trust-nav-link:hover{background:var(--cream);color:var(--green);text-decoration:underline}
+.trust-nav-link.is-active{background:var(--green-dark);color:#fff;font-weight:bold}
+.trust-cta-link{color:#fff;font-family:Arial,sans-serif;font-size:.94rem}
+@media(max-width:1020px){.footer-grid{grid-template-columns:1.6fr 1fr 1fr}.footer-contact{grid-column:1/-1}}
+@media(max-width:680px){.footer-grid{grid-template-columns:1fr;gap:26px}.site-footer{padding-top:36px}.footer-about p{max-width:none}}
