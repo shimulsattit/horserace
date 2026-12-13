@@ -64,3 +64,11 @@ Route::get('/images/og-default.png', function () {
         'Cache-Control' => 'public, max-age=2592000',
     ]);
 })->name('og-image');
+
+// ads.txt: only published once a real AdSense publisher ID is configured.
+Route::get('/ads.txt', function () {
+    $publisher = config('adsense.publisher_id');
+    abort_unless($publisher, 404);
+    $id = str_starts_with($publisher, 'ca-') ? substr($publisher, 3) : $publisher;
+    return response("google.com, {$id}, DIRECT, f08c47fec0942fa0\n", 200, ['Content-Type' => 'text/plain']);
+})->name('ads-txt');

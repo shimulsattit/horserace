@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Support\AffiliateLink;
 
 class Event extends Model
 {
@@ -83,14 +84,17 @@ class Event extends Model
         return in_array($this->status(), ['starting_soon', 'live'], true);
     }
 
-    public function affiliateUrl(): string
+    /** Real affiliate Watch Live URL, or null (placeholder links are hidden). */
+    public function affiliateUrl(): ?string
     {
-        // Real affiliate link first, then the official organiser page,
-        // then the admin-set default. Curated fixtures carry no
-        // affiliate link until Safin adds one.
-        return $this->affiliate_url
-            ?: $this->official_url
-            ?: Setting::get('default_affiliate_url', 'https://example.com/watch-live');
+        return AffiliateLink::real($this->affiliate_url)
+            ?: AffiliateLink::real(Setting::get('default_affiliate_url'));
+    }
+
+    /** Honest watch link: affiliate if set, otherwise official page. */
+    public function watchUrl(): ?string
+    {
+        return $this->affiliateUrl() ?: $this->official_url;
     }
 
     public function affiliateButtonText(): string
@@ -99,9 +103,14 @@ class Event extends Model
             ?: Setting::get('default_button_text', 'Watch Live');
     }
 
-    public function ticketUrl(): string
+    public function ticketAffiliateUrl(): ?string
     {
-        return $this->ticket_url ?: $this->official_url ?: 'https://example.com/tickets';
+        return AffiliateLink::real($this->ticket_url);
+    }
+
+    public function ticketUrl(): ?string
+    {
+        return $this->ticketAffiliateUrl() ?: $this->official_url;
     }
 
     /** True when only the date is confirmed, not a publishable start time. */

@@ -25,6 +25,7 @@
         <p>From Cheltenham and Royal Ascot to the Kentucky Derby and Breeders' Cup, this schedule brings UK and US meetings together in one place, each shown in its racecourse's local time so you can plan travel or viewing without time-zone guesswork. Use the UK and US filters above, or browse our <a href="{{ route('guides') }}">visitor guides</a> for tickets, dress codes and travel planning.</p>
     @endif
 
+    @include('partials.affiliate-disclosure')
     <div class="filter-row">
         <a class="chip {{ !$country ? 'chip-active' : '' }}" href="{{ route('schedule') }}">All</a>
         <a class="chip {{ $country === 'UK' ? 'chip-active' : '' }}" href="{{ route('schedule.uk') }}">UK</a>

@@ -19,6 +19,7 @@
         @endforeach
     </div>
 
+    @include('partials.affiliate-disclosure')
     @include('partials.ad-slot')
 
     <h2>Upcoming Meetings</h2>

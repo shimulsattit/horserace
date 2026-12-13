@@ -1,6 +1,12 @@
-{{-- AdSense placeholder slot. No real ad code until the site is approved.
-     Replace this block with the AdSense unit after approval. --}}
-<div class="ad-slot" aria-label="Advertisement placeholder">
+{{-- AdSense slot: renders ONLY after approval (ADSENSE_ENABLED + publisher ID + slot ID in .env).
+     No fake ad boxes are shown to visitors or AdSense reviewers before approval. --}}
+@if (config('adsense.enabled') && config('adsense.publisher_id') && config('adsense.slot_in_content'))
+<div class="ad-slot" aria-label="Advertisement">
     <span>Advertisement</span>
-    <small>Ad slot placeholder — AdSense code will be added after approval</small>
+    <ins class="adsbygoogle" style="display:block"
+         data-ad-client="{{ config('adsense.publisher_id') }}"
+         data-ad-slot="{{ config('adsense.slot_in_content') }}"
+         data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
 </div>
+@endif

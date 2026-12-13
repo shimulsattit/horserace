@@ -52,6 +52,7 @@
     <h1>{{ $guide->title }}</h1>
     <p class="event-meta">By {{ $guide->author }} · Published {{ $guide->published_at?->format('M j, Y') }}@if ($guide->updated_at && $guide->published_at && $guide->updated_at->gt($guide->published_at)) · Updated {{ $guide->updated_at->format('M j, Y') }}@endif</p>
     <p class="lead">{{ $guide->excerpt }}</p>
+    @include('partials.affiliate-disclosure')
 
     <section class="prose">
         {!! $guide->renderedBody() !!}

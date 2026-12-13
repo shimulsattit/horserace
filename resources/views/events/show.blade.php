@@ -109,16 +109,16 @@
     @endif
 
     <div class="event-actions">
-        @if ($event->showWatchLive())
-            <a class="btn btn-live btn-large" href="{{ $event->affiliateUrl() }}" target="_blank" rel="{{ $event->affiliate_url ? 'sponsored nofollow noopener' : 'noopener' }}">
-                @if ($status === 'live') ● @endif{{ $event->affiliateButtonText() }}
+        @if ($event->showWatchLive() && $event->watchUrl())
+            <a class="btn btn-live btn-large" href="{{ $event->watchUrl() }}" target="_blank" rel="{{ $event->affiliateUrl() ? 'sponsored nofollow noopener' : 'noopener' }}">
+                @if ($status === 'live') ● @endif{{ $event->affiliateUrl() ? $event->affiliateButtonText() : 'How to watch' }}
             </a>
         @endif
-        @if ($status !== 'finished')
-            <a class="btn btn-primary btn-large" href="{{ $event->ticketUrl() }}" target="_blank" rel="{{ $event->ticket_url ? 'sponsored nofollow noopener' : 'noopener' }}">{{ $event->ticket_url ? 'Tickets' : 'Official event page' }}</a>
+        @if ($status !== 'finished' && $event->ticketUrl())
+            <a class="btn btn-primary btn-large" href="{{ $event->ticketUrl() }}" target="_blank" rel="{{ $event->ticketAffiliateUrl() ? 'sponsored nofollow noopener' : 'noopener' }}">{{ $event->ticketAffiliateUrl() ? 'Tickets' : 'Official event page' }}</a>
         @endif
     </div>
-    @if ($status !== 'finished' && ($event->affiliate_url || $event->ticket_url))
+    @if ($status !== 'finished' && ($event->affiliateUrl() || $event->ticketAffiliateUrl()))
         <p class="affiliate-note">Partner links — we may earn a commission at no extra cost to you. <a href="{{ url('/affiliate-disclosure') }}">Affiliate disclosure</a></p>
     @endif
 

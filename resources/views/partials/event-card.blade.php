@@ -34,19 +34,19 @@
     <div class="event-actions">
         <a class="btn btn-secondary" href="{{ route('events.show', $event->slug) }}">View Details</a>
 
-        @if ($event->showWatchLive())
-            {{-- Visible from 24h before start; LIVE badge only while actually live. --}}
-            <a class="btn btn-live" href="{{ $event->affiliateUrl() }}" target="_blank" rel="{{ $event->affiliate_url ? 'sponsored nofollow noopener' : 'noopener' }}">
-                @if ($status === 'live') ● @endif{{ $event->affiliateButtonText() }}
+        @if ($event->showWatchLive() && $event->watchUrl())
+            {{-- Visible from 24h before start; honest label if only official page. --}}
+            <a class="btn btn-live" href="{{ $event->watchUrl() }}" target="_blank" rel="{{ $event->affiliateUrl() ? 'sponsored nofollow noopener' : 'noopener' }}">
+                @if ($status === 'live') ● @endif{{ $event->affiliateUrl() ? $event->affiliateButtonText() : 'How to watch' }}
             </a>
         @elseif ($status === 'finished')
             <a class="btn btn-primary" href="{{ route('events.show', $event->slug) }}#results">View Results</a>
         @else
-            <a class="btn btn-primary" href="{{ $event->ticketUrl() }}" target="_blank" rel="{{ $event->ticket_url ? 'sponsored nofollow noopener' : 'noopener' }}">{{ $event->ticket_url ? 'Tickets' : 'Official event page' }}</a>
+            @if ($event->ticketUrl())<a class="btn btn-primary" href="{{ $event->ticketUrl() }}" target="_blank" rel="{{ $event->ticketAffiliateUrl() ? 'sponsored nofollow noopener' : 'noopener' }}">{{ $event->ticketAffiliateUrl() ? 'Tickets' : 'Official event page' }}</a>@endif
         @endif
     </div>
 
-    @if ($event->affiliate_url || $event->ticket_url)
+    @if ($event->affiliateUrl() || $event->ticketAffiliateUrl())
         <p class="affiliate-note">Partner link — we may earn a commission. <a href="{{ url('/affiliate-disclosure') }}">Disclosure</a></p>
     @endif
 </article>

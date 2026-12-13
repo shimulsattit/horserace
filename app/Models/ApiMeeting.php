@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use App\Support\AffiliateLink;
 
 class ApiMeeting extends Model
 {
@@ -95,9 +96,9 @@ class ApiMeeting extends Model
         return in_array($this->status(), ['starting_soon', 'live'], true);
     }
 
-    public function affiliateUrl(): string
+    public function affiliateUrl(): ?string
     {
-        return Setting::get('default_affiliate_url', 'https://example.com/watch-live');
+        return AffiliateLink::real(Setting::get('default_affiliate_url'));
     }
 
     public function affiliateButtonText(): string
@@ -105,8 +106,8 @@ class ApiMeeting extends Model
         return Setting::get('default_button_text', 'Watch Live');
     }
 
-    public function ticketUrl(): string
+    public function ticketUrl(): ?string
     {
-        return Setting::get('default_ticket_url', 'https://example.com/tickets');
+        return AffiliateLink::real(Setting::get('default_ticket_url'));
     }
 }

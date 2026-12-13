@@ -23,6 +23,7 @@
         @endforeach
     </div>
 
+    @include('partials.affiliate-disclosure')
     @include('partials.ad-slot')
 </div>
 @endsection

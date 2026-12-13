@@ -50,18 +50,18 @@
     @endif
 
     <div class="event-actions">
-        @if ($meeting->showWatchLive())
+        @if ($meeting->showWatchLive() && $meeting->affiliateUrl())
             {{-- Visible from 24h before the first race; LIVE badge only while live. --}}
             <a class="btn btn-live" href="{{ $meeting->affiliateUrl() }}" target="_blank" rel="sponsored nofollow noopener">
                 @if ($status === 'live') ● @endif{{ $meeting->affiliateButtonText() }}
             </a>
         @endif
-        @if ($status !== 'finished')
+        @if ($status !== 'finished' && $meeting->ticketUrl())
             <a class="btn btn-primary" href="{{ $meeting->ticketUrl() }}" target="_blank" rel="sponsored nofollow noopener">Tickets</a>
         @endif
     </div>
 
-    @if ($status !== 'finished')
+    @if ($status !== 'finished' && ($meeting->affiliateUrl() || $meeting->ticketUrl()))
         <p class="affiliate-note">Partner link — we may earn a commission. <a href="{{ url('/affiliate-disclosure') }}">Disclosure</a></p>
     @endif
 </article>

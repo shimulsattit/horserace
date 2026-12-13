@@ -24,7 +24,10 @@
     <meta name="twitter:title" content="@yield('title', 'RaceDay Journal')">
     <meta name="twitter:description" content="@yield('meta_description', 'UK & US horse racing schedule, events and race guides.')">
     <meta name="twitter:image" content="@yield('og_image', asset('images/og-default.png'))">
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ @filemtime(public_path('css/app.css')) }}">
+    @if (config('adsense.enabled') && config('adsense.publisher_id'))
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ config('adsense.publisher_id') }}" crossorigin="anonymous"></script>
+    @endif
     <script type="application/ld+json">
     {!! json_encode([
         '@context' => 'https://schema.org',
@@ -101,12 +104,12 @@
     </div>
     <div class="container footer-note">
         <p>Some links are affiliate links; we may earn a commission at no extra cost to you. Race times can change — always confirm with the racecourse.</p>
-        <p>Schedule data is synced daily; race times can change — always confirm with the racecourse.</p>
+        <p>© {{ date('Y') }} RaceDay Journal. Independent guide — not affiliated with any racecourse or event organiser.</p>
     </div>
 </footer>
 
 <div class="cookie-notice" id="cookie-notice" role="region" aria-label="Cookie notice">
-    <p>We use cookies for analytics and, once approved, advertising. See our <a href="{{ url('/privacy-policy') }}">Privacy Policy</a>. <span class="cookie-placeholder">(Consent placeholder — connect a certified CMP before launch.)</span></p>
+    <p>We use cookies to remember your preferences and, where advertising is enabled, to serve and measure ads. See our <a href="{{ url('/privacy-policy') }}">Privacy Policy</a>.</p>
     <button type="button" id="cookie-accept">Accept</button>
 </div>
 

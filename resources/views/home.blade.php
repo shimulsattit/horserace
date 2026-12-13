@@ -17,6 +17,13 @@
     </div>
 </section>
 
+<section class="trust-strip"><div class="container trust-grid">
+<div><strong>Independent guide</strong><span>Not an official racecourse site</span></div>
+<div><strong>No betting, no tips</strong><span>Schedules, tickets, travel &amp; viewing</span></div>
+<div><strong>Local start times</strong><span>UK &amp; US meetings in racecourse time</span></div>
+<div><strong>Visitor-first guides</strong><span>Dress code, hotels &amp; how to watch</span></div>
+</div></section>
+
 <section class="container section narrow">
     <h2>Plan a Race Day in the UK or US</h2>
     <p>RaceDay Journal is an independent guide to horse racing in Britain and America. We list upcoming meetings with start times in each racecourse's local time zone, publish visitor guides for the meetings that shape the racing year — the Cheltenham Festival, Grand National, Royal Ascot, Kentucky Derby and Breeders' Cup among them — and explain the practical side of a race day: tickets, enclosures, dress codes, travel, hotels and how to watch legally from home.</p>
@@ -37,6 +44,7 @@
     </div>
 </section>
 
+@include('partials.affiliate-disclosure')
 @include('partials.ad-slot')
 
 <section class="container section two-col">
