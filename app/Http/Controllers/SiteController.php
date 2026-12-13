@@ -23,14 +23,34 @@ class SiteController extends Controller
         $guides = Guide::published()->orderByDesc('is_featured')->orderByDesc('published_at')->take(6)->get();
         $fixtures = Event::published()->with('racecourse')->orderBy('starts_at')->get();
         // Manually uploaded upcoming events (incl. curated major fixtures).
-        // Shown on the homepage when no synced meetings are listed, so the
-        // "Today & Upcoming" and UK/US sections are never bare empty text.
-        $upcomingEvents = $fixtures->filter(fn (Event $e) => $e->ends_at >= now())->values();
-        $ukEvents = $upcomingEvents->where('country_code', 'UK')->take(2)->values();
-        $usEvents = $upcomingEvents->where('country_code', 'US')->take(2)->values();
-        $upcomingEvents = $upcomingEvents->take(6)->values();
+        $manualUpcoming = $fixtures->filter(fn (Event $e) => $e->ends_at >= now())->values();
+        // Meetings in the next 7 days are the real "Today & Upcoming" cards.
+        // They must win over the major-event fallback, otherwise today's
+        // manually added meetings sit under a "no meetings today" note.
+        $soonEvents = $manualUpcoming
+            ->filter(fn (Event $e) => $e->starts_at <= now()->addDays(7))
+            ->values();
+        $ukSoon = $soonEvents->where('country_code', 'UK')->take(4)->values();
+        $usSoon = $soonEvents->where('country_code', 'US')->take(4)->values();
+        // "Today" is judged in each meeting's own timezone, not server time.
+        $hasTodayMeetings = $soonEvents->contains(fn (Event $e) => $e->isToday())
+            || $meetings->contains(function (ApiMeeting $m) {
+                $tz = $m->timezone ?: 'UTC';
 
-        return view('home', compact('upcoming', 'uk', 'us', 'guides', 'fixtures', 'upcomingEvents', 'ukEvents', 'usEvents'));
+                return $m->status() === 'live'
+                    || $m->meeting_date->toDateString() === now($tz)->toDateString();
+            });
+        // Major-event fallback, only when nothing is on in the next 7 days,
+        // so the sections are never bare empty text.
+        $upcomingEvents = $manualUpcoming->take(6)->values();
+        $ukEvents = $manualUpcoming->where('country_code', 'UK')->take(2)->values();
+        $usEvents = $manualUpcoming->where('country_code', 'US')->take(2)->values();
+
+        return view('home', compact(
+            'upcoming', 'uk', 'us', 'guides', 'fixtures',
+            'soonEvents', 'ukSoon', 'usSoon', 'hasTodayMeetings',
+            'upcomingEvents', 'ukEvents', 'usEvents'
+        ));
     }
 
     /** Real meetings from today onward, soonest first. Empty until first sync. */

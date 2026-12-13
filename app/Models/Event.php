@@ -81,6 +81,25 @@ class Event extends Model
         return $this->status() === 'live';
     }
 
+    /**
+     * True when the event falls on "today" at the racecourse: it either
+     * starts on the current date in its own timezone, or is already under
+     * way (multi-day festivals count on every day they run).
+     */
+    public function isToday(?Carbon $now = null): bool
+    {
+        $now ??= now();
+
+        if ($this->status($now) === 'live') {
+            return true;
+        }
+
+        $tz = $this->effectiveTimezone();
+
+        return $this->starts_at->copy()->setTimezone($tz)->toDateString()
+            === $now->copy()->setTimezone($tz)->toDateString();
+    }
+
     /** Watch Live button appears from 24h before start until the event ends. */
     public function showWatchLive(): bool
     {

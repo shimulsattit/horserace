@@ -42,9 +42,15 @@
         <h2>Today &amp; Upcoming Races</h2>
         <a href="{{ route('schedule') }}">Full schedule →</a>
     </div>
-    @if ($upcoming->isNotEmpty())
+    @if ($soonEvents->isNotEmpty() || $upcoming->isNotEmpty())
+        <p class="section-note">{{ $hasTodayMeetings
+            ? "Today's meetings and what's coming next — start times shown in each racecourse's local time."
+            : "The next meetings on the calendar — start times shown in each racecourse's local time." }}</p>
         <div class="card-grid">
-            @foreach ($upcoming as $event)
+            @foreach ($soonEvents->take(6) as $event)
+                @include('partials.event-card', ['event' => $event])
+            @endforeach
+            @foreach ($upcoming->take(max(0, 6 - $soonEvents->count())) as $event)
                 @include('partials.meeting-card', ['meeting' => $event])
             @endforeach
         </div>
@@ -76,7 +82,11 @@
     <div class="country-panel">
         <div class="section-head"><h2>UK Racing</h2><a href="{{ route('schedule.uk') }}">UK schedule →</a></div>
         <div class="card-stack">
-            @if ($uk->isNotEmpty())
+            @if ($ukSoon->isNotEmpty())
+                @foreach ($ukSoon as $event)
+                    @include('partials.event-card', ['event' => $event])
+                @endforeach
+            @elseif ($uk->isNotEmpty())
                 @foreach ($uk as $event)
                     @include('partials.meeting-card', ['meeting' => $event])
                 @endforeach
@@ -100,7 +110,11 @@
     <div class="country-panel">
         <div class="section-head"><h2>US Racing</h2><a href="{{ route('schedule.us') }}">US schedule →</a></div>
         <div class="card-stack">
-            @if ($us->isNotEmpty())
+            @if ($usSoon->isNotEmpty())
+                @foreach ($usSoon as $event)
+                    @include('partials.event-card', ['event' => $event])
+                @endforeach
+            @elseif ($us->isNotEmpty())
                 @foreach ($us as $event)
                     @include('partials.meeting-card', ['meeting' => $event])
                 @endforeach
