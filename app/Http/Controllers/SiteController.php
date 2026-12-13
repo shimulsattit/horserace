@@ -21,7 +21,7 @@ class SiteController extends Controller
         $uk = $meetings->where('country_code', 'gb')->take(4);
         $us = $meetings->where('country_code', 'us')->take(4);
         $guides = Guide::orderByDesc('published_at')->take(6)->get();
-        $fixtures = Event::with('racecourse')->orderBy('starts_at')->get();
+        $fixtures = Event::published()->with('racecourse')->orderBy('starts_at')->get();
 
         return view('home', compact('upcoming', 'uk', 'us', 'guides', 'fixtures'));
     }
@@ -50,8 +50,17 @@ class SiteController extends Controller
     {
         $events = $this->upcomingMeetings($country);
 
+        // Manually uploaded schedule (admin CRUD / CSV import).
+        // Drafts never appear publicly.
+        $manualEvents = Event::published()->with('racecourse')
+            ->where('ends_at', '>=', now())
+            ->when($country, fn ($q) => $q->where('country_code', strtoupper($country)))
+            ->orderBy('starts_at')
+            ->get();
+
         return view('schedule', [
             'events' => $events,
+            'manualEvents' => $manualEvents,
             'country' => $country ? strtoupper($country) : null,
         ]);
     }
@@ -60,19 +69,19 @@ class SiteController extends Controller
     {
         $events = $this->upcomingMeetings();
         // Curated major-event posts (internal-link hub for event pages).
-        $fixtures = Event::with('racecourse')->orderBy('starts_at')->get();
+        $fixtures = Event::published()->with('racecourse')->orderBy('starts_at')->get();
 
         return view('events.index', compact('events', 'fixtures'));
     }
 
     public function event(string $slug): View
     {
-        $event = Event::with(['racecourse', 'runners'])->where('slug', $slug)->firstOrFail();
+        $event = Event::published()->with(['racecourse', 'runners'])->where('slug', $slug)->firstOrFail();
 
         // Specific internal links from the SEO map (config/seo.php):
         // related major events and the guides that match this event.
         $seo = config('seo.events.'.$slug, []);
-        $relatedEvents = Event::with('racecourse')
+        $relatedEvents = Event::published()->with('racecourse')
             ->whereIn('slug', $seo['related_events'] ?? [])
             ->orderBy('starts_at')->get();
         $relatedGuides = Guide::whereIn('slug', $seo['related_guides'] ?? [])->get();
@@ -85,7 +94,7 @@ class SiteController extends Controller
 
     public function racecourse(string $slug): View
     {
-        $racecourse = Racecourse::with('events.racecourse')->where('slug', $slug)->firstOrFail();
+        $racecourse = Racecourse::with(['events' => fn ($q) => $q->published(), 'events.racecourse'])->where('slug', $slug)->firstOrFail();
 
         return view('racecourses.show', compact('racecourse'));
     }
@@ -127,7 +136,7 @@ class SiteController extends Controller
 
         // Curated fixture pages (real, official-source verified) are
         // indexable; daily meetings come from the FormFav sync.
-        foreach (Event::all() as $event) {
+        foreach (Event::published()->get() as $event) {
             $urls->push([
                 'loc' => url('/events/'.$event->slug),
                 'lastmod' => $event->updated_at?->toAtomString(),

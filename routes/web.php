@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminEventController;
 use App\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
 
@@ -33,6 +34,16 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin', [AdminController::class, 'index'])->name('admin');
     Route::post('/admin/events/{event}', [AdminController::class, 'updateEvent'])->name('admin.events.update');
     Route::post('/admin/default', [AdminController::class, 'updateDefault'])->name('admin.default.update');
+
+    // Manual event schedule (no API): CRUD + CSV import.
+    Route::get('/admin/manual-events', [AdminEventController::class, 'index'])->name('admin.manual-events.index');
+    Route::get('/admin/manual-events/create', [AdminEventController::class, 'create'])->name('admin.manual-events.create');
+    Route::post('/admin/manual-events', [AdminEventController::class, 'store'])->name('admin.manual-events.store');
+    Route::get('/admin/manual-events/template', [AdminEventController::class, 'template'])->name('admin.manual-events.template');
+    Route::post('/admin/manual-events/import', [AdminEventController::class, 'import'])->name('admin.manual-events.import');
+    Route::get('/admin/manual-events/{event}/edit', [AdminEventController::class, 'edit'])->name('admin.manual-events.edit');
+    Route::put('/admin/manual-events/{event}', [AdminEventController::class, 'update'])->name('admin.manual-events.update');
+    Route::delete('/admin/manual-events/{event}', [AdminEventController::class, 'destroy'])->name('admin.manual-events.destroy');
 });
 
 // Social share image, served from an embedded copy so deployments that

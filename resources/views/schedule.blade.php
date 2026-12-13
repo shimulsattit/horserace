@@ -31,6 +31,16 @@
         <a class="chip {{ $country === 'US' ? 'chip-active' : '' }}" href="{{ route('schedule.us') }}">US</a>
     </div>
 
+    @if (!empty($manualEvents) && $manualEvents->isNotEmpty())
+        <h2>Upcoming Events</h2>
+        <div class="card-grid">
+            @foreach ($manualEvents as $event)
+                @include('partials.event-card', ['event' => $event])
+            @endforeach
+        </div>
+        <h2>Race Meetings</h2>
+    @endif
+
     <div class="card-grid">
         @forelse ($events as $event)
             @include('partials.meeting-card', ['meeting' => $event])

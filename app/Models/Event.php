@@ -5,6 +5,7 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Event extends Model
@@ -18,6 +19,23 @@ class Event extends Model
             'ends_at' => 'datetime',
             'is_featured' => 'boolean',
         ];
+    }
+
+    /** Only published manual events are visible on the public site. */
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->where('status', 'published');
+    }
+
+    public function isPublished(): bool
+    {
+        return ($this->status ?? 'published') === 'published';
+    }
+
+    /** Event timezone wins; otherwise fall back to the racecourse. */
+    public function effectiveTimezone(): string
+    {
+        return $this->timezone ?: ($this->racecourse?->timezone ?? 'UTC');
     }
 
     public function racecourse(): BelongsTo
@@ -105,12 +123,12 @@ class Event extends Model
 
     public function localStart(): Carbon
     {
-        return $this->starts_at->copy()->setTimezone($this->racecourse->timezone);
+        return $this->starts_at->copy()->setTimezone($this->effectiveTimezone());
     }
 
     public function localEnd(): Carbon
     {
-        return $this->ends_at->copy()->setTimezone($this->racecourse->timezone);
+        return $this->ends_at->copy()->setTimezone($this->effectiveTimezone());
     }
 
     public function countryName(): string

@@ -6,9 +6,9 @@
     $faqs = $seo['faqs'] ?? [];
 @endphp
 
-@section('title', $seo['title'] ?? $event->name . ' — Schedule, Guide & How to Watch | RaceDay Journal')
-@section('meta_description', $seo['meta'] ?? \Illuminate\Support\Str::limit($event->description, 155))
-@if (!empty($seo['keyword']))@section('meta_keywords', $seo['keyword'])@endif
+@section('title', $event->seo_title ?? $seo['title'] ?? $event->name . ' — Schedule, Guide & How to Watch | RaceDay Journal')
+@section('meta_description', $event->meta_description ?? $seo['meta'] ?? \Illuminate\Support\Str::limit($event->description, 155))
+@if (!empty($event->focus_keyword ?? $seo['keyword'] ?? null))@section('meta_keywords', $event->focus_keyword ?? $seo['keyword'])@endif
 @section('og_type', 'article')
 
 @push('head')
@@ -122,10 +122,14 @@
         <p class="affiliate-note">Partner links — we may earn a commission at no extra cost to you. <a href="{{ url('/affiliate-disclosure') }}">Affiliate disclosure</a></p>
     @endif
 
-    @php $postBody = $seo['body'] ?? $event->guide_body; @endphp
-    @if ($postBody)
+    @if (!empty($seo['body']))
         <section class="prose">
-            {!! $postBody !!}
+            {!! $seo['body'] !!}
+        </section>
+    @elseif ($event->guide_body)
+        {{-- Manual admin content is plain text and always escaped. --}}
+        <section class="prose">
+            {!! nl2br(e($event->guide_body)) !!}
         </section>
     @endif
 

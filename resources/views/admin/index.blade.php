@@ -7,6 +7,7 @@
 @section('content')
 <div class="container section">
     <h1>Admin — Affiliate Links</h1>
+    <p><a class="btn btn-primary" href="{{ route('admin.manual-events.index') }}">Manual event schedule (add / edit / CSV import) →</a></p>
     <p>Signed in as {{ auth()->user()->email }}</p>
     <form method="POST" action="{{ route('admin.logout') }}">
         @csrf

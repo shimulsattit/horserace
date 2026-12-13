@@ -77,6 +77,53 @@ synced FormFav meetings.
   pages until Safin adds affiliate links in admin, and only then carry
   `rel="sponsored nofollow"`.
 
+## Manual event schedule (no API)
+
+Events are uploaded manually — no API data is used for the public schedule.
+
+- Admin: log in at `/admin/login`, then open **Manual event schedule**
+  (`/admin/manual-events`) to add, edit or delete events.
+- Fields: name, slug (auto-generated if empty), country (UK/US),
+  racecourse (existing or new), timezone, start/end date-time in local
+  time (stored in UTC), description, guide content (plain text),
+  official URL, ticket/affiliate link, Watch Live affiliate link,
+  SEO title, meta description, focus keyword, status
+  (`draft` = hidden, `published` = public) and featured flag.
+- Published events appear on the homepage, `/schedule`, `/uk/schedule`,
+  `/us/schedule`, `/events` and in `sitemap.xml`. Drafts are hidden
+  everywhere public, including their own `/events/{slug}` page (404).
+- The Watch Live button still appears from 24 hours before the start.
+- Non-betting site: ticket, travel, hotel and legal how-to-watch links
+  only — never betting, tips or odds links.
+
+### CSV import
+
+In the same admin page, download the CSV template, fill it in and upload
+it (max 2 MB). A row whose `slug` already exists **updates** that event;
+a new slug creates one. The result report shows created / updated /
+failed counts with the reason for each failed row.
+
+Columns (required: `name`, `country_code`, `racecourse`, `starts_at`):
+
+```csv
+name,slug,country_code,racecourse,city,timezone,starts_at,ends_at,description,guide_body,official_url,ticket_url,affiliate_url,seo_title,meta_description,focus_keyword,status,is_featured
+Example Race Day 2027,example-race-day-2027,UK,Example Racecourse,Example City,Europe/London,2027-06-15 14:00,2027-06-15 18:00,Short description,Longer guide text,https://example.com/official,,,Example Race Day 2027 Guide,Meta description here,example race day 2027,draft,0
+```
+
+Dates use `YYYY-MM-DD HH:MM` in the row's timezone. `ends_at` is
+optional (defaults to start + 4 hours). Unknown racecourses are created
+automatically from the `racecourse` + `city` columns.
+
+Deploying this feature to an existing server needs one migration:
+
+```bash
+git pull
+php artisan migrate --force
+php artisan route:clear
+php artisan view:clear
+```
+
+
 ## Free API (FormFav) — demo/testing only
 
 Safin does **not** want to buy a paid API now, so the demo runs on seeded
