@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\HandlesThumbnailUpload;
 use App\Models\Event;
 use App\Models\Racecourse;
 use Carbon\Carbon;
@@ -22,12 +23,14 @@ use Illuminate\View\View;
  */
 class AdminEventController extends Controller
 {
+    use HandlesThumbnailUpload;
+
     /** CSV columns accepted by the importer, in template order. */
     public const CSV_COLUMNS = [
         'name', 'slug', 'country_code', 'racecourse', 'city', 'timezone',
         'starts_at', 'ends_at', 'description', 'guide_body', 'official_url',
         'ticket_url', 'affiliate_url', 'seo_title', 'meta_description',
-        'focus_keyword', 'status', 'is_featured',
+        'focus_keyword', 'status', 'is_featured', 'image_url', 'image_alt',
     ];
 
     public function index(Request $request): View
@@ -71,6 +74,7 @@ class AdminEventController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $event = Event::create($this->validatedEventData($request));
+        $this->applyThumbnail($request, $event, 'thumbnails/events');
 
         return redirect()->route('admin.manual-events.index')
             ->with('status', "Event \"{$event->name}\" created ({$event->status}).");
@@ -88,6 +92,7 @@ class AdminEventController extends Controller
     public function update(Request $request, Event $event): RedirectResponse
     {
         $event->update($this->validatedEventData($request, $event));
+        $this->applyThumbnail($request, $event, 'thumbnails/events');
 
         return redirect()->route('admin.manual-events.index')
             ->with('status', "Event \"{$event->name}\" updated ({$event->status}).");
@@ -96,6 +101,7 @@ class AdminEventController extends Controller
     public function destroy(Event $event): RedirectResponse
     {
         $name = $event->name;
+        $this->deleteUploadedThumbnail($event);
         $event->delete();
 
         return redirect()->route('admin.manual-events.index')
@@ -116,7 +122,7 @@ class AdminEventController extends Controller
                 'https://example.com/official', '', '',
                 'Example Race Day 2027 Guide | RaceDay Journal',
                 'Example Race Day 2027 schedule, tickets, travel and how to watch.',
-                'example race day 2027', 'draft', '0',
+                'example race day 2027', 'draft', '0', '', 'Example race day thumbnail',
             ],
         ];
 
@@ -225,7 +231,7 @@ class AdminEventController extends Controller
             'focus_keyword' => ['nullable', 'string', 'max:255'],
             'status' => ['required', Rule::in(['draft', 'published'])],
             'is_featured' => ['nullable', 'boolean'],
-        ]);
+        ] + $this->thumbnailRules());
 
         return $this->eventAttributes([
             'name' => $data['name'],
@@ -268,6 +274,8 @@ class AdminEventController extends Controller
             'affiliate_url' => ['nullable', 'url', 'max:2048'],
             'status' => ['nullable', Rule::in(['draft', 'published'])],
             'timezone' => ['nullable', 'string', Rule::in(timezone_identifiers_list())],
+            'image_url' => ['nullable', 'url', 'max:2048'],
+            'image_alt' => ['nullable', 'string', 'max:255'],
         ]);
 
         if ($validator->fails()) {
@@ -323,7 +331,10 @@ class AdminEventController extends Controller
             'status' => ($data['status'] ?? '') !== '' ? $data['status'] : 'draft',
             'is_featured' => in_array(strtolower((string) ($data['is_featured'] ?? '0')), ['1', 'true', 'yes'], true),
             'time_status' => 'time_confirmed',
-        ];
+        ] + (array_key_exists('image_url', $data) ? [
+            'image_url' => ($data['image_url'] ?? '') !== '' ? $data['image_url'] : null,
+            'image_alt' => ($data['image_alt'] ?? '') !== '' ? $data['image_alt'] : null,
+        ] : []);
     }
 
     private function resolveRacecourse(array $data, string $country, string $timezone): Racecourse

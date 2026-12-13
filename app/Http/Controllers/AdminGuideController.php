@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\HandlesThumbnailUpload;
 use App\Models\Guide;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,6 +19,8 @@ use Illuminate\View\View;
  */
 class AdminGuideController extends Controller
 {
+    use HandlesThumbnailUpload;
+
     public function index(Request $request): View
     {
         $filters = [
@@ -63,6 +66,7 @@ class AdminGuideController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $guide = Guide::create($this->validatedGuideData($request));
+        $this->applyThumbnail($request, $guide, 'thumbnails/guides');
 
         return redirect()->route('admin.blog-posts.index')
             ->with('status', "Blog post \"{$guide->title}\" created ({$guide->status}).");
@@ -79,6 +83,7 @@ class AdminGuideController extends Controller
     public function update(Request $request, Guide $guide): RedirectResponse
     {
         $guide->update($this->validatedGuideData($request, $guide));
+        $this->applyThumbnail($request, $guide, 'thumbnails/guides');
 
         return redirect()->route('admin.blog-posts.index')
             ->with('status', "Blog post \"{$guide->title}\" updated ({$guide->status}).");
@@ -87,6 +92,7 @@ class AdminGuideController extends Controller
     public function destroy(Guide $guide): RedirectResponse
     {
         $title = $guide->title;
+        $this->deleteUploadedThumbnail($guide);
         $guide->delete();
 
         return redirect()->route('admin.blog-posts.index')
@@ -119,8 +125,9 @@ class AdminGuideController extends Controller
             'focus_keyword' => ['nullable', 'string', 'max:255'],
             'status' => ['required', Rule::in(['draft', 'published'])],
             'is_featured' => ['nullable', 'boolean'],
-        ]);
+        ] + $this->thumbnailRules());
 
+        unset($data['thumbnail'], $data['image_url'], $data['image_alt'], $data['remove_image']);
         $data['slug'] = ($data['slug'] ?? null) ?: $this->uniqueSlug($data['title'], $guide);
         $data['author'] = ($data['author'] ?? null) ?: 'RaceDay Journal Team';
         $data['is_featured'] = $request->boolean('is_featured');

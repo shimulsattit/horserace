@@ -1,5 +1,5 @@
 {{-- Blog post form. Expects $guide, $categories, $action, $method. --}}
-<form method="POST" action="{{ $action }}">
+<form method="POST" action="{{ $action }}" enctype="multipart/form-data">
     @csrf
     @if (($method ?? 'POST') !== 'POST') @method($method) @endif
     <input type="hidden" name="body_format" value="{{ old('body_format', $guide->body_format ?? 'markdown') }}">
@@ -73,7 +73,13 @@
     </section>
 
     <section class="card form-section">
-        <div class="form-section-head"><span class="step">3</span><h2>SEO</h2></div>
+        <div class="form-section-head"><span class="step">3</span><h2>Featured image</h2></div>
+        <p class="card-sub">Thumbnail shown on cards, the post hero and social shares (og:image).</p>
+        @include('admin.partials.thumbnail-field', ['model' => $guide])
+    </section>
+
+    <section class="card form-section">
+        <div class="form-section-head"><span class="step">4</span><h2>SEO</h2></div>
         <p class="card-sub">Leave empty to use the title and excerpt automatically.</p>
         <div class="form-grid">
             <div class="field span-2">
@@ -98,7 +104,7 @@
     </section>
 
     <section class="card form-section">
-        <div class="form-section-head"><span class="step">4</span><h2>Publishing</h2></div>
+        <div class="form-section-head"><span class="step">5</span><h2>Publishing</h2></div>
         <div class="form-grid">
             <div class="field">
                 <label for="status">Status *</label>

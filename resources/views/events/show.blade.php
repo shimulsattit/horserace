@@ -10,6 +10,7 @@
 @section('meta_description', $event->meta_description ?? $seo['meta'] ?? \Illuminate\Support\Str::limit($event->description, 155))
 @if (!empty($event->focus_keyword ?? $seo['keyword'] ?? null))@section('meta_keywords', $event->focus_keyword ?? $seo['keyword'])@endif
 @section('og_type', 'article')
+@section('og_image', $event->ogImageUrl())
 
 @push('head')
 @php
@@ -22,7 +23,7 @@
             'endDate' => $event->dateOnly() ? $event->localEnd()->toDateString() : $event->ends_at->toIso8601String(),
             'eventStatus' => 'https://schema.org/EventScheduled',
             'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
-            'image' => asset('images/og-default.png'),
+            'image' => $event->ogImageUrl(),
             'location' => [
                 '@type' => 'Place',
                 'name' => $event->racecourse->name,
@@ -85,6 +86,7 @@
 
     <h1>{{ $event->name }}</h1>
     <p class="lead">{{ $event->description }}</p>
+    @include('partials.thumbnail', ['item' => $event, 'title' => $event->name, 'label' => $event->country_code.' · '.$event->racecourse->name, 'hero' => true])
 
     <dl class="fact-grid">
         <div><dt>Racecourse</dt><dd><a href="{{ route('racecourses.show', $event->racecourse->slug) }}">{{ $event->racecourse->name }}</a>, {{ $event->racecourse->city }}</dd></div>

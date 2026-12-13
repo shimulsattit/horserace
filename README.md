@@ -274,3 +274,17 @@ Blog posts are written manually in the admin panel — no API.
   `/guides/{slug}`, related-guide lists and `sitemap.xml`. Drafts
   return 404 publicly.
 - Deploying needs one migration: `php artisan migrate --force`.
+
+## Thumbnail / post images & homepage hero
+
+- Blog posts and manual events have a **Featured image** section in the admin:
+  upload JPG/PNG/WebP (max 3 MB, stored on the public disk under
+  `storage/app/public/thumbnails/…`) or paste an image URL, with alt text,
+  preview and remove. Cards, detail heroes and `og:image` use it; without an
+  image a branded green/gold fallback thumbnail is shown automatically.
+- **Admin → Site Settings** manages the homepage hero: background image
+  upload/URL (max 5 MB) with dark green overlay, plus eyebrow, heading,
+  subheading and button texts. No image = branded pattern fallback.
+- Deploy: `php artisan migrate --force`, `php artisan storage:link`
+  (once), `php artisan route:clear`, `php artisan view:clear`.
+  Only publish images you have the right to use.

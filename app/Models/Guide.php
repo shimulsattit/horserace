@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use App\Models\Concerns\HasThumbnail;
 use Illuminate\Database\Eloquent\Model;
 
 class Guide extends Model
 {
+    use HasThumbnail;
+
     protected $guarded = [];
 
     protected function casts(): array

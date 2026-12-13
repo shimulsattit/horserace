@@ -1,5 +1,5 @@
 {{-- Manual event form. Expects $event, $racecourses, $timezones, $action, $method. --}}
-<form method="POST" action="{{ $action }}">
+<form method="POST" action="{{ $action }}" enctype="multipart/form-data">
     @csrf
     @if (($method ?? 'POST') !== 'POST') @method($method) @endif
 
@@ -134,7 +134,13 @@
     </section>
 
     <section class="card form-section">
-        <div class="form-section-head"><span class="step">4</span><h2>SEO</h2></div>
+        <div class="form-section-head"><span class="step">4</span><h2>Featured image</h2></div>
+        <p class="card-sub">Thumbnail shown on schedule/event cards, the event hero and social shares (og:image).</p>
+        @include('admin.partials.thumbnail-field', ['model' => $event])
+    </section>
+
+    <section class="card form-section">
+        <div class="form-section-head"><span class="step">5</span><h2>SEO</h2></div>
         <p class="card-sub">How this event appears on Google. Leave empty to use automatic defaults.</p>
         <div class="form-grid">
             <div class="field span-2">
@@ -161,7 +167,7 @@
     </section>
 
     <section class="card form-section">
-        <div class="form-section-head"><span class="step">5</span><h2>Publishing</h2></div>
+        <div class="form-section-head"><span class="step">6</span><h2>Publishing</h2></div>
         <p class="card-sub">Drafts stay hidden from visitors and search engines.</p>
         <div class="form-grid">
             <div class="field">

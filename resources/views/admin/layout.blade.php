@@ -42,6 +42,9 @@
                 <span class="admin-nav-icon">🔗</span> Affiliate Links
             </a>
             <span class="admin-nav-label">Site</span>
+            <a class="admin-nav-link {{ request()->routeIs('admin.settings.*') ? 'is-active' : '' }}" href="{{ route('admin.settings.edit') }}">
+                <span class="admin-nav-icon">⚙</span> Site Settings
+            </a>
             <a href="{{ route('home') }}" target="_blank" rel="noopener">
                 <span class="admin-nav-icon">↗</span> View Site
             </a>

@@ -1,6 +1,7 @@
 {{-- Event card with live-button state logic. Expects $event with racecourse loaded. --}}
 @php $status = $event->status(); @endphp
 <article class="event-card">
+    @include('partials.thumbnail', ['item' => $event, 'title' => $event->name, 'label' => $event->country_code.' · '.$event->racecourse->name, 'href' => route('events.show', $event->slug)])
     <div class="event-card-top">
         <span class="badge badge-country">{{ $event->country_code }}</span>
         @if ($status === 'live')

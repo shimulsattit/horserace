@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminAuthController;
+use App\Http\Controllers\AdminSettingsController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminEventController;
 use App\Http\Controllers\AdminGuideController;
@@ -53,6 +54,8 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/blog-posts/{guide}/edit', [AdminGuideController::class, 'edit'])->name('admin.blog-posts.edit');
     Route::put('/admin/blog-posts/{guide}', [AdminGuideController::class, 'update'])->name('admin.blog-posts.update');
     Route::delete('/admin/blog-posts/{guide}', [AdminGuideController::class, 'destroy'])->name('admin.blog-posts.destroy');
+    Route::get('/admin/settings', [AdminSettingsController::class, 'edit'])->name('admin.settings.edit');
+    Route::put('/admin/settings', [AdminSettingsController::class, 'update'])->name('admin.settings.update');
 });
 
 // Social share image, served from an embedded copy so deployments that

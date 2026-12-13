@@ -186,3 +186,7 @@ textarea{resize:vertical}
   .affiliate-grid{grid-template-columns:1fr}
   .admin-topbar-actions .btn-ghost{display:none}
 }
+
+/* Thumbnail / hero image preview */
+.thumb-preview{width:100%;max-width:420px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}
+.thumb-preview-empty{display:flex;align-items:center;justify-content:center;background:var(--cream);color:var(--muted);font-size:.9rem;padding:16px;text-align:center;box-sizing:border-box}

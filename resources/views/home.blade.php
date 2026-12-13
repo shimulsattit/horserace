@@ -5,14 +5,21 @@
 @section('meta_keywords', config('seo.pages.home.keyword'))
 
 @section('content')
+@php $heroImage = \App\Http\Controllers\AdminSettingsController::heroImageUrl(); @endphp
 <section class="hero">
+    @if ($heroImage)
+        <img class="hero-bg" src="{{ $heroImage }}" alt="{{ \App\Models\Setting::get('hero_image_alt', '') }}" loading="eager" decoding="async">
+        <div class="hero-overlay" aria-hidden="true"></div>
+    @else
+        <svg class="hero-pattern" viewBox="0 0 640 640" aria-hidden="true"><g fill="none" stroke="#c9a227" stroke-opacity=".5" stroke-width="3"><ellipse cx="520" cy="560" rx="460" ry="300"/><ellipse cx="520" cy="560" rx="340" ry="215"/><ellipse cx="520" cy="560" rx="225" ry="135"/></g></svg>
+    @endif
     <div class="container">
-        <p class="eyebrow">Independent racing guide</p>
-        <h1>UK &amp; US Horse Racing Schedule, Events and Race Guides</h1>
-        <p class="hero-sub">Plan your race day: upcoming meetings, major festivals, racecourse visitor guides, tickets, travel and how to watch legally.</p>
+        <p class="eyebrow">{{ \App\Http\Controllers\AdminSettingsController::heroText('hero_eyebrow') }}</p>
+        <h1>{{ \App\Http\Controllers\AdminSettingsController::heroText('hero_heading') }}</h1>
+        <p class="hero-sub">{{ \App\Http\Controllers\AdminSettingsController::heroText('hero_subheading') }}</p>
         <div class="hero-actions">
-            <a class="btn btn-primary" href="{{ route('schedule') }}">View Race Schedule</a>
-            <a class="btn btn-ghost" href="{{ route('events') }}">Major Events</a>
+            <a class="btn btn-primary" href="{{ route('schedule') }}">{{ \App\Http\Controllers\AdminSettingsController::heroText('hero_button_primary_text') }}</a>
+            <a class="btn btn-ghost" href="{{ route('events') }}">{{ \App\Http\Controllers\AdminSettingsController::heroText('hero_button_secondary_text') }}</a>
         </div>
     </div>
 </section>
@@ -84,12 +91,7 @@
     <div class="section-head"><h2>Latest Guides</h2><a href="{{ route('guides') }}">All guides →</a></div>
     <div class="card-grid">
         @foreach ($guides as $guide)
-            <article class="guide-card">
-                <span class="badge badge-country">{{ $guide->category }}</span>
-                <h3><a href="{{ route('guides.show', $guide->slug) }}">{{ $guide->title }}</a></h3>
-                <p>{{ $guide->excerpt }}</p>
-                <p class="event-meta">By {{ $guide->author }} · {{ $guide->published_at?->format('M j, Y') }}</p>
-            </article>
+            @include('partials.guide-card', ['guide' => $guide])
         @endforeach
     </div>
 </section>

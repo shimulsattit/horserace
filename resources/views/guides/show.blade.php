@@ -5,6 +5,7 @@
 @section('meta_description', $guide->meta_description ?: ($seo['meta'] ?? $guide->excerpt))
 @if (!empty($guide->focus_keyword) || !empty($seo['keyword']))@section('meta_keywords', $guide->focus_keyword ?: $seo['keyword'])@endif
 @section('og_type', 'article')
+@section('og_image', $guide->ogImageUrl())
 
 @push('head')
 <script type="application/ld+json">
@@ -15,7 +16,7 @@
             '@type' => 'Article',
             'headline' => $guide->title,
             'description' => $guide->excerpt,
-            'image' => asset('images/og-default.png'),
+            'image' => $guide->ogImageUrl(),
             'author' => ['@type' => 'Organization', 'name' => $guide->author],
             'publisher' => [
                 '@type' => 'Organization',
@@ -52,6 +53,7 @@
     <h1>{{ $guide->title }}</h1>
     <p class="event-meta">By {{ $guide->author }} · Published {{ $guide->published_at?->format('M j, Y') }}@if ($guide->updated_at && $guide->published_at && $guide->updated_at->gt($guide->published_at)) · Updated {{ $guide->updated_at->format('M j, Y') }}@endif</p>
     <p class="lead">{{ $guide->excerpt }}</p>
+    @include('partials.thumbnail', ['item' => $guide, 'title' => $guide->title, 'label' => $guide->category, 'hero' => true])
     @include('partials.affiliate-disclosure')
 
     <section class="prose">
