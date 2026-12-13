@@ -6,16 +6,16 @@
     <meta name="robots" content="noindex, nofollow">
     <title>@yield('title', 'Admin | RaceDay Journal')</title>
     <meta name="theme-color" content="#0b3d20">
-    <link rel="icon" href="{{ url('/favicon.ico') }}" sizes="any">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ url('/favicon-32.png') }}">
-    <link rel="apple-touch-icon" sizes="192x192" href="{{ url('/apple-touch-icon.png') }}">
+    <link rel="icon" href="{{ url('/favicon-v2?v=2') }}" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url('/favicon-32-v2?v=2') }}">
+    <link rel="apple-touch-icon" sizes="192x192" href="{{ url('/apple-touch-icon-v2?v=2') }}">
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
 </head>
 <body>
 <div class="admin-shell">
     <aside class="admin-sidebar" id="admin-sidebar">
         <a class="admin-brand" href="{{ route('admin') }}">
-            <img class="admin-brand-logo" src="{{ url('/images/logo-mark.png') }}" alt="RaceDay Journal logo" width="42" height="42">
+            <img class="admin-brand-logo" src="{{ url('/images/logo-v2?v=2') }}" alt="RaceDay Journal logo" width="42" height="42">
             <span>RaceDay <strong>Journal</strong><small>Admin Panel</small></span>
         </a>
         <nav class="admin-nav" aria-label="Admin">

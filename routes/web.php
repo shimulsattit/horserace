@@ -82,6 +82,17 @@ Route::get('/images/logo-mark.png', fn () => $brandAsset('logo-mark.b64.txt', 'i
 Route::get('/favicon.ico', fn () => $brandAsset('favicon-ico.b64.txt', 'image/x-icon'))->name('brand.favicon');
 Route::get('/favicon-32.png', fn () => $brandAsset('favicon-32.b64.txt', 'image/png'))->name('brand.favicon32');
 Route::get('/apple-touch-icon.png', fn () => $brandAsset('favicon-192.b64.txt', 'image/png'))->name('brand.apple-touch-icon');
+// Versioned, extensionless URLs are what the templates reference.
+// On the aaPanel/nginx host, requests ending in .png/.ico are handled
+// by the static-file location: the PHP route body was served but with
+// a 404 status, so browsers discarded the logo/favicon. Extensionless
+// paths always reach Laravel and return 200 with the image body.
+// `php artisan raceday:brand-assets` also writes physical files into
+// public/ for hosts that prefer static serving.
+Route::get('/images/logo-v2', fn () => $brandAsset('logo-mark.b64.txt', 'image/png'))->name('brand.logo-v2');
+Route::get('/favicon-v2', fn () => $brandAsset('favicon-ico.b64.txt', 'image/x-icon'))->name('brand.favicon-v2');
+Route::get('/favicon-32-v2', fn () => $brandAsset('favicon-32.b64.txt', 'image/png'))->name('brand.favicon32-v2');
+Route::get('/apple-touch-icon-v2', fn () => $brandAsset('favicon-192.b64.txt', 'image/png'))->name('brand.apple-touch-icon-v2');
 
 // ads.txt: only published once a real AdSense publisher ID is configured.
 Route::get('/ads.txt', function () {

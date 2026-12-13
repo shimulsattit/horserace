@@ -25,13 +25,23 @@ class BrandAssetsTest extends TestCase
             ->assertHeader('Content-Type', 'image/png');
     }
 
+    public function test_versioned_extensionless_brand_urls_return_200(): void
+    {
+        // nginx/aaPanel static handling returned 404 for .png/.ico
+        // routes; templates use these extensionless URLs instead.
+        foreach (['/images/logo-v2', '/favicon-32-v2', '/apple-touch-icon-v2'] as $url) {
+            $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/png');
+        }
+        $this->get('/favicon-v2')->assertOk()->assertHeader('Content-Type', 'image/x-icon');
+    }
+
     public function test_homepage_shows_logo_and_favicon_links(): void
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('/images/logo-mark.png', false)
+            ->assertSee('/images/logo-v2?v=2', false)
             ->assertSee('alt="RaceDay Journal logo"', false)
-            ->assertSee('/favicon-32.png', false)
-            ->assertSee('/apple-touch-icon.png', false);
+            ->assertSee('/favicon-32-v2?v=2', false)
+            ->assertSee('/apple-touch-icon-v2?v=2', false);
     }
 }

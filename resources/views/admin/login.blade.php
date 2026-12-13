@@ -6,16 +6,16 @@
     <meta name="robots" content="noindex, nofollow">
     <title>Admin Login | RaceDay Journal</title>
     <meta name="theme-color" content="#0b3d20">
-    <link rel="icon" href="{{ url('/favicon.ico') }}" sizes="any">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ url('/favicon-32.png') }}">
-    <link rel="apple-touch-icon" sizes="192x192" href="{{ url('/apple-touch-icon.png') }}">
+    <link rel="icon" href="{{ url('/favicon-v2?v=2') }}" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url('/favicon-32-v2?v=2') }}">
+    <link rel="apple-touch-icon" sizes="192x192" href="{{ url('/apple-touch-icon-v2?v=2') }}">
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
 </head>
 <body>
 <div class="login-shell">
     <div class="login-card">
         <div class="login-brand">
-            <img class="login-logo" src="{{ url('/images/logo-mark.png') }}" alt="RaceDay Journal logo" width="72" height="72">
+            <img class="login-logo" src="{{ url('/images/logo-v2?v=2') }}" alt="RaceDay Journal logo" width="72" height="72">
             <h1>RaceDay <strong>Journal</strong></h1>
             <p>Admin Panel — sign in to manage the schedule</p>
         </div>
