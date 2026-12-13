@@ -42,7 +42,9 @@
 @endpush
 
 @section('content')
-<div class="container section narrow">
+<div class="container section article-page">
+  <div class="article-layout">
+    <article class="article-main">
     <nav class="breadcrumb" aria-label="Breadcrumb">
         <a href="{{ route('home') }}">Home</a> ›
         <a href="{{ route('guides') }}">Guides</a> ›
@@ -62,20 +64,33 @@
 
     @include('partials.ad-slot')
 
-    @if (!empty($relatedGuides) && $relatedGuides->isNotEmpty())
-    <section class="related-guides">
-        <h2>Related Guides</h2>
-        <div class="card-grid">
+    </article>
+    <aside class="article-sidebar" aria-label="Related content">
+        @if (!empty($relatedGuides) && $relatedGuides->isNotEmpty())
+        <section class="sidebar-card">
+            <h2>Related Guides</h2>
             @foreach ($relatedGuides as $related)
-                <article class="guide-card">
+                <article class="sidebar-item">
                     <span class="badge badge-country">{{ $related->category }}</span>
                     <h3><a href="{{ route('guides.show', $related->slug) }}">{{ $related->title }}</a></h3>
                     <p>{{ $related->excerpt }}</p>
                 </article>
             @endforeach
-        </div>
-        <p><a href="{{ route('schedule') }}">See the upcoming race schedule →</a></p>
-    </section>
-    @endif
+            <p><a href="{{ route('guides') }}">All guides →</a></p>
+        </section>
+        @endif
+        <section class="sidebar-card sidebar-cta">
+            <h2>Upcoming Races</h2>
+            <p>Plan your next race day with the UK and US schedule, major events and visitor guides.</p>
+            <p><a class="btn btn-primary" href="{{ route('schedule') }}">View Race Schedule</a></p>
+            <p><a href="{{ route('events') }}">Major events →</a></p>
+        </section>
+        <section class="sidebar-card sidebar-note">
+            <h2>Affiliate Disclosure</h2>
+            <p>Some ticket and streaming buttons are partner links. We may earn a commission at no extra cost to you.</p>
+            <p><a href="{{ url('/affiliate-disclosure') }}">Read the disclosure</a></p>
+        </section>
+    </aside>
+  </div>
 </div>
 @endsection

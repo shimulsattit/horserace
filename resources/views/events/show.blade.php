@@ -64,7 +64,9 @@
 @endpush
 
 @section('content')
-<div class="container section">
+<div class="container section article-page">
+  <div class="article-layout">
+    <article class="article-main">
     <nav class="breadcrumb" aria-label="Breadcrumb">
         <a href="{{ route('home') }}">Home</a> ›
         <a href="{{ route('events') }}">Events</a> ›
@@ -179,31 +181,44 @@
     </section>
     @endif
 
-    @if (!empty($relatedEvents) && $relatedEvents->isNotEmpty())
-    <section class="related-events">
-        <h2>More Major Events</h2>
-        <div class="card-grid">
+    </article>
+    <aside class="article-sidebar" aria-label="Related content">
+        @if (!empty($relatedEvents) && $relatedEvents->isNotEmpty())
+        <section class="sidebar-card">
+            <h2>More Major Events</h2>
             @foreach ($relatedEvents as $relatedEvent)
-                @include('partials.event-card', ['event' => $relatedEvent])
+                <article class="sidebar-item">
+                    <span class="badge badge-country">{{ $relatedEvent->country_code }}</span>
+                    <h3><a href="{{ route('events.show', $relatedEvent->slug) }}">{{ $relatedEvent->name }}</a></h3>
+                    <p>{{ $relatedEvent->racecourse->name }} · {{ $relatedEvent->localDateRange() }}</p>
+                </article>
             @endforeach
-        </div>
-        <p><a href="{{ route('events') }}">All major horse racing events →</a> · <a href="{{ route('schedule') }}">Upcoming race schedule →</a></p>
-    </section>
-    @endif
-
-    @if (!empty($relatedGuides) && $relatedGuides->isNotEmpty())
-    <section class="related-guides">
-        <h2>Planning Your Race Day</h2>
-        <div class="card-grid">
+            <p><a href="{{ route('events') }}">All major events →</a></p>
+        </section>
+        @endif
+        @if (!empty($relatedGuides) && $relatedGuides->isNotEmpty())
+        <section class="sidebar-card">
+            <h2>Planning Your Race Day</h2>
             @foreach ($relatedGuides as $related)
-                <article class="guide-card">
+                <article class="sidebar-item">
                     <span class="badge badge-country">{{ $related->category }}</span>
                     <h3><a href="{{ route('guides.show', $related->slug) }}">{{ $related->title }}</a></h3>
                     <p>{{ $related->excerpt }}</p>
                 </article>
             @endforeach
-        </div>
-    </section>
-    @endif
+        </section>
+        @endif
+        <section class="sidebar-card sidebar-cta">
+            <h2>Race Schedule</h2>
+            <p>See upcoming UK and US meetings and plan tickets, travel and how to watch.</p>
+            <p><a class="btn btn-primary" href="{{ route('schedule') }}">View Schedule</a></p>
+        </section>
+        <section class="sidebar-card sidebar-note">
+            <h2>Affiliate Disclosure</h2>
+            <p>Some ticket and streaming buttons are partner links. We may earn a commission at no extra cost to you.</p>
+            <p><a href="{{ url('/affiliate-disclosure') }}">Read the disclosure</a></p>
+        </section>
+    </aside>
+  </div>
 </div>
 @endsection
