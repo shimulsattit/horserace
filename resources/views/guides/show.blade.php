@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
 @php $seo = config('seo.guides.'.$guide->slug); @endphp
-@section('title', $seo['title'] ?? $guide->title . ' | RaceDay Journal')
-@section('meta_description', $seo['meta'] ?? $guide->excerpt)
-@if (!empty($seo['keyword']))@section('meta_keywords', $seo['keyword'])@endif
+@section('title', $guide->seo_title ?: ($seo['title'] ?? $guide->title . ' | RaceDay Journal'))
+@section('meta_description', $guide->meta_description ?: ($seo['meta'] ?? $guide->excerpt))
+@if (!empty($guide->focus_keyword) || !empty($seo['keyword']))@section('meta_keywords', $guide->focus_keyword ?: $seo['keyword'])@endif
 @section('og_type', 'article')
 
 @push('head')
@@ -54,7 +54,7 @@
     <p class="lead">{{ $guide->excerpt }}</p>
 
     <section class="prose">
-        {!! $guide->body !!}
+        {!! $guide->renderedBody() !!}
     </section>
 
     @include('partials.ad-slot')

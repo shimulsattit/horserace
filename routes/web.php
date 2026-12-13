@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminEventController;
+use App\Http\Controllers\AdminGuideController;
 use App\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
 
@@ -44,6 +45,14 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/manual-events/{event}/edit', [AdminEventController::class, 'edit'])->name('admin.manual-events.edit');
     Route::put('/admin/manual-events/{event}', [AdminEventController::class, 'update'])->name('admin.manual-events.update');
     Route::delete('/admin/manual-events/{event}', [AdminEventController::class, 'destroy'])->name('admin.manual-events.destroy');
+
+    // Blog/guide posts: CRUD with draft/published.
+    Route::get('/admin/blog-posts', [AdminGuideController::class, 'index'])->name('admin.blog-posts.index');
+    Route::get('/admin/blog-posts/create', [AdminGuideController::class, 'create'])->name('admin.blog-posts.create');
+    Route::post('/admin/blog-posts', [AdminGuideController::class, 'store'])->name('admin.blog-posts.store');
+    Route::get('/admin/blog-posts/{guide}/edit', [AdminGuideController::class, 'edit'])->name('admin.blog-posts.edit');
+    Route::put('/admin/blog-posts/{guide}', [AdminGuideController::class, 'update'])->name('admin.blog-posts.update');
+    Route::delete('/admin/blog-posts/{guide}', [AdminGuideController::class, 'destroy'])->name('admin.blog-posts.destroy');
 });
 
 // Social share image, served from an embedded copy so deployments that

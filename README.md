@@ -254,3 +254,23 @@ AdSense approval is Google's decision and cannot be guaranteed.
 - [ ] Pre-application audit: no thin/duplicate API-only pages (noindex small
       duplicate schedule pages if real data creates them), no broken links,
       no copied content, no misleading button labels
+
+## Blog / guide posts (admin)
+
+Blog posts are written manually in the admin panel — no API.
+
+- Admin: log in at `/admin/login`, then open **Blog Posts**
+  (`/admin/blog-posts`) to add, edit or delete posts. The dashboard
+  also has Add/Manage blog post quick actions.
+- Fields: title, slug (auto-generated if empty, unique), category,
+  tags, author, excerpt, body, SEO title, meta description, focus
+  keyword, status (`draft` = hidden, `published` = public) and
+  featured flag (featured posts list first on `/guides`).
+- Body formatting is a safe markdown subset: `##`/`###` headings,
+  `**bold**`, `*italic*`, `-` lists, `[text](https://…)` links and
+  blank-line paragraphs. Raw HTML is escaped, never rendered.
+  (Older seeded guides keep their trusted HTML.)
+- Only published posts appear on the homepage, `/guides`,
+  `/guides/{slug}`, related-guide lists and `sitemap.xml`. Drafts
+  return 404 publicly.
+- Deploying needs one migration: `php artisan migrate --force`.

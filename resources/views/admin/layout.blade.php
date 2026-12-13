@@ -30,6 +30,13 @@
             <a href="{{ route('admin.manual-events.index') }}#csv-import">
                 <span class="admin-nav-icon">⇪</span> CSV Import
             </a>
+            <span class="admin-nav-label">Content</span>
+            <a href="{{ route('admin.blog-posts.index') }}" class="{{ request()->routeIs('admin.blog-posts.index') || request()->routeIs('admin.blog-posts.edit') ? 'active' : '' }}">
+                <span class="admin-nav-icon">✎</span> Blog Posts
+            </a>
+            <a href="{{ route('admin.blog-posts.create') }}" class="{{ request()->routeIs('admin.blog-posts.create') ? 'active' : '' }}">
+                <span class="admin-nav-icon">＋</span> Add Blog Post
+            </a>
             <span class="admin-nav-label">Monetisation</span>
             <a href="{{ route('admin') }}#affiliate-links">
                 <span class="admin-nav-icon">🔗</span> Affiliate Links

@@ -20,7 +20,7 @@ class SiteController extends Controller
         $upcoming = $meetings->take(6);
         $uk = $meetings->where('country_code', 'gb')->take(4);
         $us = $meetings->where('country_code', 'us')->take(4);
-        $guides = Guide::orderByDesc('published_at')->take(6)->get();
+        $guides = Guide::published()->orderByDesc('is_featured')->orderByDesc('published_at')->take(6)->get();
         $fixtures = Event::published()->with('racecourse')->orderBy('starts_at')->get();
 
         return view('home', compact('upcoming', 'uk', 'us', 'guides', 'fixtures'));
@@ -84,9 +84,9 @@ class SiteController extends Controller
         $relatedEvents = Event::published()->with('racecourse')
             ->whereIn('slug', $seo['related_events'] ?? [])
             ->orderBy('starts_at')->get();
-        $relatedGuides = Guide::whereIn('slug', $seo['related_guides'] ?? [])->get();
+        $relatedGuides = Guide::published()->whereIn('slug', $seo['related_guides'] ?? [])->get();
         if ($relatedGuides->isEmpty()) {
-            $relatedGuides = Guide::orderByDesc('published_at')->take(3)->get();
+            $relatedGuides = Guide::published()->orderByDesc('published_at')->take(3)->get();
         }
 
         return view('events.show', compact('event', 'relatedGuides', 'relatedEvents'));
@@ -101,15 +101,15 @@ class SiteController extends Controller
 
     public function guides(): View
     {
-        $guides = Guide::orderByDesc('published_at')->get();
+        $guides = Guide::published()->orderByDesc('is_featured')->orderByDesc('published_at')->get();
 
         return view('guides.index', compact('guides'));
     }
 
     public function guide(string $slug): View
     {
-        $guide = Guide::where('slug', $slug)->firstOrFail();
-        $relatedGuides = Guide::where('id', '!=', $guide->id)
+        $guide = Guide::published()->where('slug', $slug)->firstOrFail();
+        $relatedGuides = Guide::published()->where('id', '!=', $guide->id)
             ->orderByRaw('CASE WHEN category = ? THEN 0 ELSE 1 END', [$guide->category])
             ->orderByDesc('published_at')->take(3)->get();
 
@@ -148,7 +148,7 @@ class SiteController extends Controller
                 'lastmod' => $course->updated_at?->toAtomString(),
             ]);
         }
-        foreach (Guide::all() as $guide) {
+        foreach (Guide::published()->get() as $guide) {
             $urls->push([
                 'loc' => url('/guides/'.$guide->slug),
                 'lastmod' => ($guide->updated_at ?? $guide->published_at)?->toAtomString(),

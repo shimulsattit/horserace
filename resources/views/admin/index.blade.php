@@ -30,6 +30,8 @@
         <a class="btn btn-green" href="{{ route('admin.manual-events.index') }}">Manage events</a>
         <a class="btn btn-secondary" href="{{ route('admin.manual-events.index') }}#csv-import">⇪ Import CSV</a>
         <a class="btn btn-ghost" href="#affiliate-links">Affiliate links</a>
+        <a class="btn btn-secondary" href="{{ route('admin.blog-posts.create') }}">✎ Add blog post</a>
+        <a class="btn btn-ghost" href="{{ route('admin.blog-posts.index') }}">Manage blog posts</a>
     </div>
 </section>
 
