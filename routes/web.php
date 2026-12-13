@@ -1,0 +1,36 @@
+<?php
+
+use App\Http\Controllers\AdminAuthController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\SiteController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', [SiteController::class, 'home'])->name('home');
+Route::get('/schedule', [SiteController::class, 'schedule'])->name('schedule');
+Route::get('/uk/schedule', fn () => app(SiteController::class)->schedule('uk'))->name('schedule.uk');
+Route::get('/us/schedule', fn () => app(SiteController::class)->schedule('us'))->name('schedule.us');
+Route::get('/events', [SiteController::class, 'events'])->name('events');
+Route::get('/events/{slug}', [SiteController::class, 'event'])->name('events.show');
+Route::get('/racecourses/{slug}', [SiteController::class, 'racecourse'])->name('racecourses.show');
+Route::get('/guides', [SiteController::class, 'guides'])->name('guides');
+Route::get('/guides/{slug}', [SiteController::class, 'guide'])->name('guides.show');
+
+foreach (['about', 'contact', 'privacy-policy', 'terms', 'affiliate-disclosure', 'editorial-policy'] as $page) {
+    Route::get('/'.$page, fn () => app(SiteController::class)->trust($page))->name('trust.'.$page);
+}
+
+Route::get('/sitemap.xml', [SiteController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SiteController::class, 'robots'])->name('robots');
+
+// Admin: login required, and the account must have is_admin = true.
+// Create the first admin on the server with: php artisan raceday:create-admin
+Route::get('/admin/login', [AdminAuthController::class, 'showLogin'])->name('admin.login');
+Route::post('/admin/login', [AdminAuthController::class, 'login'])
+    ->middleware('throttle:5,1')->name('admin.login.store');
+Route::post('/admin/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
+
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('/admin', [AdminController::class, 'index'])->name('admin');
+    Route::post('/admin/events/{event}', [AdminController::class, 'updateEvent'])->name('admin.events.update');
+    Route::post('/admin/default', [AdminController::class, 'updateDefault'])->name('admin.default.update');
+});

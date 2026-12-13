@@ -1,0 +1,120 @@
+<?php
+
+namespace App\Models;
+
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Event extends Model
+{
+    protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'starts_at' => 'datetime',
+            'ends_at' => 'datetime',
+            'is_featured' => 'boolean',
+        ];
+    }
+
+    public function racecourse(): BelongsTo
+    {
+        return $this->belongsTo(Racecourse::class);
+    }
+
+    public function runners(): HasMany
+    {
+        return $this->hasMany(Runner::class)->orderBy('number');
+    }
+
+    /**
+     * Event state machine:
+     *  - finished:      now > ends_at
+     *  - live:          starts_at <= now <= ends_at
+     *  - starting_soon: starts within the next 24 hours (Watch Live visible + countdown)
+     *  - upcoming:      starts more than 24 hours from now (no Watch Live button)
+     */
+    public function status(?Carbon $now = null): string
+    {
+        $now ??= now();
+
+        if ($now->gt($this->ends_at)) {
+            return 'finished';
+        }
+        if ($now->gte($this->starts_at)) {
+            return 'live';
+        }
+        if ($this->starts_at->diffInHours($now, absolute: true) <= 24) {
+            return 'starting_soon';
+        }
+
+        return 'upcoming';
+    }
+
+    public function isLive(): bool
+    {
+        return $this->status() === 'live';
+    }
+
+    /** Watch Live button appears from 24h before start until the event ends. */
+    public function showWatchLive(): bool
+    {
+        return in_array($this->status(), ['starting_soon', 'live'], true);
+    }
+
+    public function affiliateUrl(): string
+    {
+        // Real affiliate link first, then the official organiser page,
+        // then the admin-set default. Curated fixtures carry no
+        // affiliate link until Safin adds one.
+        return $this->affiliate_url
+            ?: $this->official_url
+            ?: Setting::get('default_affiliate_url', 'https://example.com/watch-live');
+    }
+
+    public function affiliateButtonText(): string
+    {
+        return $this->affiliate_button_text
+            ?: Setting::get('default_button_text', 'Watch Live');
+    }
+
+    public function ticketUrl(): string
+    {
+        return $this->ticket_url ?: $this->official_url ?: 'https://example.com/tickets';
+    }
+
+    /** True when only the date is confirmed, not a publishable start time. */
+    public function dateOnly(): bool
+    {
+        return $this->time_status !== null && $this->time_status !== 'time_confirmed';
+    }
+
+    /** e.g. "Tue, Mar 16 – Fri, Mar 19, 2027" in racecourse local time. */
+    public function localDateRange(): string
+    {
+        $start = $this->localStart();
+        $end = $this->localEnd();
+
+        return $start->isSameDay($end)
+            ? $start->format('D, M j, Y')
+            : $start->format('D, M j').' – '.$end->format('D, M j, Y');
+    }
+
+    public function localStart(): Carbon
+    {
+        return $this->starts_at->copy()->setTimezone($this->racecourse->timezone);
+    }
+
+    public function localEnd(): Carbon
+    {
+        return $this->ends_at->copy()->setTimezone($this->racecourse->timezone);
+    }
+
+    public function countryName(): string
+    {
+        return $this->country_code === 'UK' ? 'United Kingdom' : 'United States';
+    }
+}
