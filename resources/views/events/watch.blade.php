@@ -45,14 +45,21 @@
                         @endif
                     </div>
 
+                    <p class="watch-eyebrow">Official viewing guide</p>
                     <h1>How to Watch {{ $event->name }}</h1>
                     <p class="watch-hero-meta">
-                        {{ $event->racecourse->name }}, {{ $event->racecourse->city }} ·
-                        @if ($event->dateOnly())
-                            {{ $event->localDateRange() }} · Start time to be confirmed
-                        @else
-                            {{ $event->localStart()->format('D, M j, Y · g:i A') }} local time ({{ $event->effectiveTimezone() }})
-                        @endif
+                        <span class="watch-meta-pill">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+                            {{ $event->racecourse->name }}, {{ $event->racecourse->city }}
+                        </span>
+                        <span class="watch-meta-pill">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+                            @if ($event->dateOnly())
+                                {{ $event->localDateRange() }} · Start time to be confirmed
+                            @else
+                                {{ $event->localStart()->format('D, M j, Y · g:i A') }} local time ({{ $event->effectiveTimezone() }})
+                            @endif
+                        </span>
                     </p>
 
                     @if ($status === 'starting_soon')
@@ -60,10 +67,12 @@
                     @endif
 
                     @if ($status !== 'finished' && $watchTarget)
-                        <button type="button" class="watch-play" id="watch-play" aria-expanded="false" aria-controls="watch-signup" aria-label="Show how to watch {{ $event->name }}">
-                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
-                        </button>
-                        <p class="watch-play-hint" id="watch-play-hint">Press play to see where to watch legally</p>
+                        <div class="watch-play-wrap" id="watch-play-wrap">
+                            <button type="button" class="watch-play" id="watch-play" aria-expanded="false" aria-controls="watch-signup" aria-label="Show how to watch {{ $event->name }}">
+                                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+                            </button>
+                            <p class="watch-play-hint" id="watch-play-hint">Press play to see where to watch legally</p>
+                        </div>
 
                         <div class="watch-signup" id="watch-signup" hidden>
                             @if ($affiliateUrl)
@@ -119,13 +128,13 @@
 <script>
 (function () {
     var play = document.getElementById('watch-play');
+    var wrap = document.getElementById('watch-play-wrap');
     var signup = document.getElementById('watch-signup');
-    var hint = document.getElementById('watch-play-hint');
     if (!play || !signup) return;
     play.addEventListener('click', function () {
         signup.hidden = false;
-        play.hidden = true;
-        if (hint) hint.hidden = true;
+        signup.classList.add('is-revealed');
+        if (wrap) wrap.hidden = true;
         play.setAttribute('aria-expanded', 'true');
         var btn = signup.querySelector('a');
         if (btn) btn.focus();
