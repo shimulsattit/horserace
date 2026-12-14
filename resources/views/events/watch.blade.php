@@ -47,20 +47,6 @@
 
                     <p class="watch-eyebrow">Official viewing guide</p>
                     <h1>How to Watch {{ $event->name }}</h1>
-                    <p class="watch-hero-meta">
-                        <span class="watch-meta-pill">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
-                            {{ $event->racecourse->name }}, {{ $event->racecourse->city }}
-                        </span>
-                        <span class="watch-meta-pill">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-                            @if ($event->dateOnly())
-                                {{ $event->localDateRange() }} · Start time to be confirmed
-                            @else
-                                {{ $event->localStart()->format('D, M j, Y · g:i A') }} local time ({{ $event->effectiveTimezone() }})
-                            @endif
-                        </span>
-                    </p>
 
                     @if ($status === 'starting_soon')
                         <p class="countdown watch-countdown" data-countdown-to="{{ $event->starts_at->toIso8601String() }}">Starts soon</p>
@@ -98,6 +84,21 @@
                     @else
                         <p class="watch-hero-note">Official viewing details are confirmed closer to race day. Check the organiser's page and our legal viewing guide below.</p>
                     @endif
+
+                    <p class="watch-hero-meta">
+                        <span class="watch-meta-pill">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+                            {{ $event->racecourse->name }}, {{ $event->racecourse->city }}
+                        </span>
+                        <span class="watch-meta-pill">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+                            @if ($event->dateOnly())
+                                {{ $event->localDateRange() }} · Start time to be confirmed
+                            @else
+                                {{ $event->localStart()->format('D, M j, Y · g:i A') }} local time ({{ $event->effectiveTimezone() }})
+                            @endif
+                        </span>
+                    </p>
                 </div>
             </section>
 

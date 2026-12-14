@@ -358,7 +358,7 @@ main>.ad-slot{width:calc(100% - (var(--gutter)*2))}
 .watch-hero h1{color:#fff;margin:2px 0 0;max-width:680px;font-size:2.65rem;line-height:1.12;text-shadow:0 3px 18px rgba(0,0,0,.55)}
 .watch-hero-badges{justify-content:center;gap:10px}
 .watch-hero-badges .badge{padding:6px 14px;font-size:.82rem;box-shadow:0 4px 14px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.35)}
-.watch-hero-meta{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:2px 0 0;font-family:Arial,sans-serif}
+.watch-hero-meta{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:26px 0 0;font-family:Arial,sans-serif}
 .watch-meta-pill{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(4px);color:#f2f6f0;border-radius:999px;padding:7px 15px;font-size:.92rem}
 .watch-meta-pill svg{width:15px;height:15px;color:var(--gold);flex:0 0 auto}
 .watch-countdown{color:#fff;font-size:1.05rem;background:rgba(200,30,30,.88);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:7px 18px;box-shadow:0 6px 18px rgba(0,0,0,.35);letter-spacing:.02em}
