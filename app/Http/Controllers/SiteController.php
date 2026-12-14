@@ -259,6 +259,24 @@ class SiteController extends Controller
         return view('events.show', compact('event', 'relatedGuides', 'relatedEvents'));
     }
 
+    /**
+     * Honest "how to watch" landing page for one event: hero banner
+     * with a play button that reveals the sign-up / watch button
+     * (affiliate link when set, otherwise the official page), flanked
+     * by two admin-managed banner slots. RaceDay Journal does not
+     * stream races, so the page never pretends to be a player.
+     * noindex,follow + canonical to the event page (set in the view).
+     */
+    public function watch(string $slug): View
+    {
+        $event = Event::published()->with('racecourse')->where('slug', $slug)->firstOrFail();
+
+        return view('events.watch', [
+            'event' => $event,
+            'banners' => AdminSettingsController::watchBanners(),
+        ]);
+    }
+
     public function racecourse(string $slug): View
     {
         $racecourse = Racecourse::with(['events' => fn ($q) => $q->published(), 'events.racecourse'])->where('slug', $slug)->firstOrFail();

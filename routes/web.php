@@ -15,6 +15,7 @@ Route::get('/uk/schedule', fn (Request $request) => app(SiteController::class)->
 Route::get('/us/schedule', fn (Request $request) => app(SiteController::class)->schedule('us', $request))->name('schedule.us');
 Route::get('/events', [SiteController::class, 'events'])->name('events');
 Route::get('/events/{slug}', [SiteController::class, 'event'])->name('events.show');
+Route::get('/events/{slug}/watch', [SiteController::class, 'watch'])->name('events.watch');
 Route::get('/racecourses/{slug}', [SiteController::class, 'racecourse'])->name('racecourses.show');
 Route::get('/guides', [SiteController::class, 'guides'])->name('guides');
 Route::get('/guides/{slug}', [SiteController::class, 'guide'])->name('guides.show');

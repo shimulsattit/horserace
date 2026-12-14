@@ -23,7 +23,12 @@ class AdminSettingsController extends Controller {
         $settings['hero_image_alt'] = Setting::get('hero_image_alt');
         $settings['google_site_verification'] = Setting::get('google_site_verification');
         $settings['contact_email'] = self::contactEmail();
-        return view('admin.settings.edit', ['settings' => $settings, 'heroImage' => self::heroImageUrl()]);
+        foreach (['left', 'right'] as $side) {
+            foreach (['image_url', 'link', 'alt'] as $field) {
+                $settings["watch_banner_{$side}_{$field}"] = Setting::get("watch_banner_{$side}_{$field}");
+            }
+        }
+        return view('admin.settings.edit', ['settings' => $settings, 'heroImage' => self::heroImageUrl(), 'watchBanners' => self::watchBanners()]);
     }
     public function update(Request $request): RedirectResponse {
         $data = $request->validate([
@@ -38,6 +43,16 @@ class AdminSettingsController extends Controller {
             'remove_hero_image' => ['nullable','boolean'],
             'google_site_verification' => ['nullable','string','max:500'],
             'contact_email' => ['nullable','email','max:255'],
+            'watch_banner_left_image' => ['nullable','file','image','mimes:jpg,jpeg,png,webp','max:5120'],
+            'watch_banner_left_image_url' => ['nullable','url','max:2048'],
+            'watch_banner_left_link' => ['nullable','url','max:2048'],
+            'watch_banner_left_alt' => ['nullable','string','max:255'],
+            'remove_watch_banner_left' => ['nullable','boolean'],
+            'watch_banner_right_image' => ['nullable','file','image','mimes:jpg,jpeg,png,webp','max:5120'],
+            'watch_banner_right_image_url' => ['nullable','url','max:2048'],
+            'watch_banner_right_link' => ['nullable','url','max:2048'],
+            'watch_banner_right_alt' => ['nullable','string','max:255'],
+            'remove_watch_banner_right' => ['nullable','boolean'],
         ]);
         // Accept either the bare code or the whole <meta ...> tag pasted
         // from Search Console; store only the code itself.
@@ -69,6 +84,24 @@ class AdminSettingsController extends Controller {
             Setting::set('hero_image_path', null);
             Setting::set('hero_image_url', trim($data['hero_image_url']));
         }
+        foreach (['left', 'right'] as $side) {
+            Setting::set("watch_banner_{$side}_link", trim((string) ($data["watch_banner_{$side}_link"] ?? '')) ?: null);
+            Setting::set("watch_banner_{$side}_alt", trim((string) ($data["watch_banner_{$side}_alt"] ?? '')) ?: null);
+            $oldBannerPath = Setting::get("watch_banner_{$side}_image_path");
+            if ($request->boolean("remove_watch_banner_{$side}")) {
+                if ($oldBannerPath) Storage::disk('public')->delete($oldBannerPath);
+                Setting::set("watch_banner_{$side}_image_path", null);
+                Setting::set("watch_banner_{$side}_image_url", null);
+            } elseif ($request->hasFile("watch_banner_{$side}_image")) {
+                if ($oldBannerPath) Storage::disk('public')->delete($oldBannerPath);
+                Setting::set("watch_banner_{$side}_image_path", $request->file("watch_banner_{$side}_image")->store('watch-banners', 'public'));
+                Setting::set("watch_banner_{$side}_image_url", null);
+            } elseif (! empty($data["watch_banner_{$side}_image_url"])) {
+                if ($oldBannerPath) Storage::disk('public')->delete($oldBannerPath);
+                Setting::set("watch_banner_{$side}_image_path", null);
+                Setting::set("watch_banner_{$side}_image_url", trim($data["watch_banner_{$side}_image_url"]));
+            }
+        }
         return redirect()->route('admin.settings.edit')->with('status', 'Site settings saved. Homepage hero updated.');
     }
     public static function heroImageUrl(): ?string {
@@ -89,6 +122,19 @@ class AdminSettingsController extends Controller {
             if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) return $email;
         }
         return self::DEFAULT_CONTACT_EMAIL;
+    }
+    /** Watch-page side banners: image (upload wins, then URL), link, alt. */
+    public static function watchBanners(): array {
+        $banners = [];
+        foreach (['left', 'right'] as $side) {
+            $path = Setting::get("watch_banner_{$side}_image_path");
+            $banners[$side] = [
+                'image' => $path ? Storage::disk('public')->url($path) : (Setting::get("watch_banner_{$side}_image_url") ?: null),
+                'link' => Setting::get("watch_banner_{$side}_link") ?: null,
+                'alt' => Setting::get("watch_banner_{$side}_alt") ?: null,
+            ];
+        }
+        return $banners;
     }
     public static function heroText(string $key): string {
         return Setting::get($key, self::DEFAULTS[$key] ?? '') ?? '';

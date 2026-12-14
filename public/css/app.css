@@ -344,3 +344,43 @@ main>.ad-slot{width:calc(100% - (var(--gutter)*2))}
   .date-picker input[type="date"]{flex:1 1 auto;min-width:0}
   .date-picker-btn{flex:0 0 auto}
 }
+
+/* How-to-watch page: hero play banner flanked by two banner slots */
+.watch-layout{display:grid;grid-template-columns:220px minmax(0,1fr) 220px;gap:20px;align-items:start}
+.watch-main{min-width:0}
+.watch-hero{position:relative;border-radius:var(--radius);overflow:hidden;background:linear-gradient(135deg,var(--green-dark),var(--green) 60%,#1d6a3c);background-size:cover;background-position:center;color:#fff;box-shadow:0 10px 30px rgba(20,60,35,.18)}
+.watch-hero-overlay{background:linear-gradient(180deg,rgba(6,32,18,.55),rgba(6,32,18,.82));padding:34px 30px 38px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:420px;justify-content:center}
+.watch-hero h1{color:#fff;margin:4px 0 0;max-width:640px}
+.watch-hero-meta{color:#e8f0e9;font-family:Arial,sans-serif;margin:0}
+.watch-hero-badges{justify-content:center}
+.watch-countdown{color:#ffd9d9;font-size:1.15rem}
+.watch-play{width:92px;height:92px;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:rgba(200,30,30,.92);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-top:14px;transition:transform .15s ease,background .15s ease;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.watch-play svg{width:44px;height:44px;margin-left:5px}
+.watch-play:hover{background:#a81515;transform:scale(1.05)}
+.watch-play:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.watch-play-hint{color:#e8f0e9;font-family:Arial,sans-serif;font-size:.92rem;margin:0}
+.watch-signup{margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.watch-signup[hidden]{display:none}
+.watch-signup-btn{font-size:1.15rem;padding:15px 34px}
+.watch-signup-note{color:#e8f0e9;font-family:Arial,sans-serif;font-size:.85rem;margin:0;max-width:480px}
+.watch-signup-note a{color:var(--gold)}
+.watch-hero-note{color:#e8f0e9;max-width:560px;margin:8px 0 0}
+.watch-info{margin-top:30px}
+.watch-banner{position:sticky;top:96px}
+.watch-banner img{width:100%;height:auto;display:block;border-radius:var(--radius);border:1px solid var(--line)}
+.watch-banner-link{display:block}
+.watch-banner-tag{display:block;text-align:center;font-family:Arial,sans-serif;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:6px}
+.watch-banner-placeholder{display:flex;flex-direction:column;gap:10px;align-items:flex-start;min-height:420px;padding:24px 20px;border-radius:var(--radius);background:linear-gradient(160deg,var(--green-dark),var(--green) 65%,#1d6a3c);color:#fff;text-decoration:none;box-shadow:0 10px 30px rgba(20,60,35,.15)}
+.watch-banner-placeholder:hover{outline:2px solid var(--gold);outline-offset:-2px}
+.watch-banner-brand{font-family:Arial,sans-serif;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--gold)}
+.watch-banner-title{font-size:1.55rem;font-weight:700;line-height:1.2}
+.watch-banner-text{color:#e8f0e9;font-size:.98rem}
+.watch-banner-cta{margin-top:auto;font-family:Arial,sans-serif;font-weight:700;color:var(--gold)}
+@media(max-width:1020px){
+  .watch-layout{grid-template-columns:1fr}
+  .watch-banner{position:static}
+  .watch-banner-left{order:-1}
+  .watch-banner-placeholder{min-height:0}
+  .watch-banner img{max-height:240px;object-fit:cover}
+  .watch-hero-overlay{min-height:340px;padding:28px 20px 32px}
+}

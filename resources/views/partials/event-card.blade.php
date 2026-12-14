@@ -37,7 +37,7 @@
 
         @if ($event->showWatchLive() && $event->watchUrl())
             {{-- Visible from 24h before start; honest label if only official page. --}}
-            <a class="btn btn-live" href="{{ $event->watchUrl() }}" target="_blank" rel="{{ $event->affiliateUrl() ? 'sponsored nofollow noopener' : 'noopener' }}">
+            <a class="btn btn-live" href="{{ route('events.watch', $event->slug) }}">
                 @if ($status === 'live') ● @endif{{ $event->affiliateUrl() ? $event->affiliateButtonText() : 'How to watch' }}
             </a>
         @elseif ($status === 'finished')

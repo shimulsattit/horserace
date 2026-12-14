@@ -1,7 +1,7 @@
 @extends('admin.layout')
 @section('title', 'Site Settings')
 @section('heading', 'Site Settings')
-@section('subheading', 'Homepage hero, Search Console verification, contact email')
+@section('subheading', 'Homepage hero, Search Console verification, contact email, watch-page banners')
 @section('content')
 <form method="POST" action="{{ route('admin.settings.update') }}" enctype="multipart/form-data">
     @csrf @method('PUT')
@@ -82,6 +82,46 @@
                 <span class="field-help">Default is hello@racedayjournal.com. Clearing this box falls back to CONTACT_EMAIL in the server .env, then to the default.</span>
             </div>
         </div>
+    </section>
+    <section class="card form-section">
+        <div class="form-section-head"><span class="step">5</span><h2>Watch-page side banners</h2></div>
+        <p class="card-sub">Shown on both sides of the player banner on every event “How to watch” page (<strong>/events/…/watch</strong>). Recommended portrait size 300 × 600 px. Only use banner images and links you have the right to publish. Leave a side empty to show the branded Tickets/Hotels placeholder instead. Banner links open in a new tab with <code>rel="sponsored nofollow"</code>.</p>
+        @foreach (['left' => 'Left banner', 'right' => 'Right banner'] as $side => $label)
+        <h3>{{ $label }}</h3>
+        <div class="form-grid">
+            <div class="field span-2">
+                <span class="field-label">Current {{ strtolower($label) }}</span>
+                @if (! empty($watchBanners[$side]['image']))
+                    <img class="thumb-preview" src="{{ $watchBanners[$side]['image'] }}" alt="{{ $watchBanners[$side]['alt'] ?? $label }}">
+                @else
+                    <div class="thumb-preview thumb-preview-empty">No banner yet — branded placeholder is shown on watch pages.</div>
+                @endif
+            </div>
+            <div class="field">
+                <label for="watch_banner_{{ $side }}_image">Upload image (JPG, PNG or WebP, max 5 MB)</label>
+                <input id="watch_banner_{{ $side }}_image" type="file" name="watch_banner_{{ $side }}_image" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="{{ $errors->has('watch_banner_'.$side.'_image') ? 'is-invalid' : '' }}">
+                @error('watch_banner_'.$side.'_image')<span class="error-text">{{ $message }}</span>@enderror
+            </div>
+            <div class="field">
+                <label for="watch_banner_{{ $side }}_image_url">…or image URL</label>
+                <input id="watch_banner_{{ $side }}_image_url" type="url" name="watch_banner_{{ $side }}_image_url" value="{{ old('watch_banner_'.$side.'_image_url', $settings['watch_banner_'.$side.'_image_url']) }}" placeholder="https://…" class="{{ $errors->has('watch_banner_'.$side.'_image_url') ? 'is-invalid' : '' }}">
+                @error('watch_banner_'.$side.'_image_url')<span class="error-text">{{ $message }}</span>@enderror
+            </div>
+            <div class="field">
+                <label for="watch_banner_{{ $side }}_link">Banner link (affiliate or partner URL)</label>
+                <input id="watch_banner_{{ $side }}_link" type="url" name="watch_banner_{{ $side }}_link" value="{{ old('watch_banner_'.$side.'_link', $settings['watch_banner_'.$side.'_link']) }}" placeholder="https://…" class="{{ $errors->has('watch_banner_'.$side.'_link') ? 'is-invalid' : '' }}">
+                @error('watch_banner_'.$side.'_link')<span class="error-text">{{ $message }}</span>@enderror
+            </div>
+            <div class="field">
+                <label for="watch_banner_{{ $side }}_alt">Banner alt text</label>
+                <input id="watch_banner_{{ $side }}_alt" type="text" name="watch_banner_{{ $side }}_alt" value="{{ old('watch_banner_'.$side.'_alt', $settings['watch_banner_'.$side.'_alt']) }}" maxlength="255" placeholder="e.g. Book race-day hotels">
+                @error('watch_banner_'.$side.'_alt')<span class="error-text">{{ $message }}</span>@enderror
+            </div>
+            @if (! empty($watchBanners[$side]['image']))
+                <div class="field span-2"><label class="check-row"><input type="checkbox" name="remove_watch_banner_{{ $side }}" value="1" @checked(old('remove_watch_banner_'.$side))> Remove {{ strtolower($label) }} (placeholder will be shown)</label></div>
+            @endif
+        </div>
+        @endforeach
     </section>
     <div class="sticky-actions">
         <button class="btn btn-primary" type="submit">Save settings</button>

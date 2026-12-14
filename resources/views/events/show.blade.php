@@ -114,7 +114,7 @@
 
     <div class="event-actions">
         @if ($event->showWatchLive() && $event->watchUrl())
-            <a class="btn btn-live btn-large" href="{{ $event->watchUrl() }}" target="_blank" rel="{{ $event->affiliateUrl() ? 'sponsored nofollow noopener' : 'noopener' }}">
+            <a class="btn btn-live btn-large" href="{{ route('events.watch', $event->slug) }}">
                 @if ($status === 'live') ● @endif{{ $event->affiliateUrl() ? $event->affiliateButtonText() : 'How to watch' }}
             </a>
         @endif
