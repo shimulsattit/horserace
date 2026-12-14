@@ -54,20 +54,10 @@
 
                     @if ($status !== 'finished' && $watchTarget)
                         <div class="watch-play-wrap" id="watch-play-wrap">
-                            <button type="button" class="watch-play" id="watch-play" aria-expanded="false" aria-controls="watch-signup" aria-label="Show how to watch {{ $event->name }}">
+                            <button type="button" class="watch-play" id="watch-play" aria-haspopup="dialog" aria-controls="watch-modal" aria-label="Show how to watch {{ $event->name }}">
                                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
                             </button>
                             <p class="watch-play-hint" id="watch-play-hint">Press play to see where to watch legally</p>
-                        </div>
-
-                        <div class="watch-signup" id="watch-signup" hidden>
-                            @if ($affiliateUrl)
-                                <a class="btn btn-live btn-large watch-signup-btn" href="{{ $affiliateUrl }}" target="_blank" rel="sponsored nofollow noopener">Sign Up / Watch Now</a>
-                                <p class="watch-signup-note">Partner link — we may earn a commission at no extra cost to you. <a href="{{ url('/affiliate-disclosure') }}">Affiliate disclosure</a></p>
-                            @else
-                                <a class="btn btn-live btn-large watch-signup-btn" href="{{ $watchTarget }}" target="_blank" rel="noopener">Official How to Watch</a>
-                                <p class="watch-signup-note">Opens the organiser's official page with broadcast and viewing details.</p>
-                            @endif
                         </div>
                         <noscript>
                             <p class="watch-signup-noscript">
@@ -126,20 +116,57 @@
     </div>
 </div>
 
+@if ($status !== 'finished' && $watchTarget)
+<div class="watch-modal" id="watch-modal" hidden>
+    <div class="watch-modal-backdrop" data-watch-close></div>
+    <div class="watch-modal-card" role="dialog" aria-modal="true" aria-labelledby="watch-modal-title">
+        <button type="button" class="watch-modal-close" data-watch-close aria-label="Close">&times;</button>
+        @if ($thumbUrl)
+            <div class="watch-modal-thumb" style="background-image: url('{{ $thumbUrl }}')"></div>
+        @endif
+        <div class="watch-modal-body">
+            <p class="watch-eyebrow watch-modal-eyebrow">Official viewing guide</p>
+            <h2 id="watch-modal-title">Watch {{ $event->name }}</h2>
+            <p class="watch-modal-meta">{{ $event->racecourse->name }}, {{ $event->racecourse->city }} · @if ($event->dateOnly()){{ $event->localDateRange() }}@else{{ $event->localStart()->format('D, M j, Y · g:i A') }} local time ({{ $event->effectiveTimezone() }})@endif</p>
+            @if ($affiliateUrl)
+                <a class="btn btn-live btn-large watch-signup-btn watch-modal-btn" href="{{ $affiliateUrl }}" target="_blank" rel="sponsored nofollow noopener">Sign Up / Watch Now</a>
+                <p class="watch-modal-note">Partner link — we may earn a commission at no extra cost to you. <a href="{{ url('/affiliate-disclosure') }}">Affiliate disclosure</a></p>
+            @else
+                <a class="btn btn-live btn-large watch-signup-btn watch-modal-btn" href="{{ $watchTarget }}" target="_blank" rel="noopener">Official How to Watch</a>
+                <p class="watch-modal-note">Opens the organiser's official page with broadcast and viewing details.</p>
+            @endif
+            <p class="watch-modal-disclaimer">RaceDay Journal does not stream races itself. Coverage is provided by the official broadcasters and streaming services that hold the rights in each country.</p>
+        </div>
+    </div>
+</div>
+
 <script>
 (function () {
     var play = document.getElementById('watch-play');
-    var wrap = document.getElementById('watch-play-wrap');
-    var signup = document.getElementById('watch-signup');
-    if (!play || !signup) return;
-    play.addEventListener('click', function () {
-        signup.hidden = false;
-        signup.classList.add('is-revealed');
-        if (wrap) wrap.hidden = true;
-        play.setAttribute('aria-expanded', 'true');
-        var btn = signup.querySelector('a');
+    var modal = document.getElementById('watch-modal');
+    if (!play || !modal) return;
+    var closeBtn = modal.querySelector('.watch-modal-close');
+    function openModal() {
+        modal.hidden = false;
+        requestAnimationFrame(function () { modal.classList.add('is-open'); });
+        document.body.classList.add('watch-modal-open');
+        var btn = modal.querySelector('.watch-modal-btn');
         if (btn) btn.focus();
+    }
+    function closeModal() {
+        modal.classList.remove('is-open');
+        document.body.classList.remove('watch-modal-open');
+        setTimeout(function () { modal.hidden = true; }, 220);
+        play.focus();
+    }
+    play.addEventListener('click', openModal);
+    modal.querySelectorAll('[data-watch-close]').forEach(function (el) {
+        el.addEventListener('click', closeModal);
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !modal.hidden) closeModal();
     });
 })();
 </script>
+@endif
 @endsection

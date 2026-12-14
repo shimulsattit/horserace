@@ -33,7 +33,7 @@ class WatchPageTest extends TestCase
         ], $overrides));
     }
 
-    public function test_watch_page_is_noindex_with_canonical_to_event_and_play_reveals_signup(): void
+    public function test_watch_page_is_noindex_with_canonical_to_event_and_play_opens_signup_modal(): void
     {
         $event = $this->makeEvent(['affiliate_url' => 'https://partner.example.test/signup']);
 
@@ -42,6 +42,11 @@ class WatchPageTest extends TestCase
             ->assertSee('rel="canonical" href="'.url('/events/watch-test-meeting').'"', false)
             ->assertSee('How to Watch Watch Test Meeting')
             ->assertSee('id="watch-play"', false)
+            ->assertSee('aria-haspopup="dialog"', false)
+            ->assertSee('id="watch-modal"', false)
+            ->assertSee('role="dialog"', false)
+            ->assertSee('data-watch-close', false)
+            ->assertSee('RaceDay Journal does not stream races itself')
             ->assertSee('Sign Up / Watch Now')
             ->assertSee('https://partner.example.test/signup')
             ->assertSee('rel="sponsored nofollow noopener"', false)
