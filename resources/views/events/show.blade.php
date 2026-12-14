@@ -14,6 +14,33 @@
 
 @push('head')
 @php
+    $organizer = array_filter([
+        '@type' => 'Organization',
+        'name' => $event->racecourse->name,
+        'url' => $event->official_url ?: null,
+    ]);
+    $performers = $event->runners->isNotEmpty()
+        ? $event->runners->map(fn ($runner) => array_filter([
+            '@type' => 'Person',
+            'name' => $runner->jockey ?: $runner->horse,
+            'description' => $runner->jockey && $runner->horse ? 'Jockey of '.$runner->horse : null,
+        ]))->values()->all()
+        : [[
+            '@type' => 'PerformingGroup',
+            'name' => 'Racehorses and jockeys competing at '.$event->racecourse->name,
+            'description' => 'The horses and jockeys contesting the races at '.$event->racecourse->name.' for '.$event->name.'. Final runners are confirmed by the organiser before race day.',
+        ]];
+    $ticketUrl = $event->ticketUrl();
+    $offers = $ticketUrl ? array_filter([
+        '@type' => 'Offer',
+        'url' => $ticketUrl,
+        'availability' => $status === 'finished' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+        'priceCurrency' => $event->country_code === 'UK' ? 'GBP' : 'USD',
+        'validFrom' => $event->created_at?->toIso8601String(),
+        // No price: ticket prices are set by the organiser and not stored
+        // here, so we never publish an invented price. Google treats
+        // offers.price as recommended, not required.
+    ]) : null;
     $schemaGraph = [
         [
             '@type' => 'SportsEvent',
@@ -34,6 +61,9 @@
                 ],
             ],
             'url' => url()->current(),
+            'organizer' => $organizer,
+            'performer' => $performers,
+            'offers' => $offers,
         ],
         [
             '@type' => 'BreadcrumbList',

@@ -112,6 +112,9 @@ class SeoTest extends TestCase
             $this->get('/events/'.$slug)
                 ->assertStatus(200)
                 ->assertSee('SportsEvent')
+                ->assertSee('"organizer"')
+                ->assertSee('"performer"')
+                ->assertSee('"offers"')
                 ->assertSee('FAQPage')
                 ->assertSee('Frequently Asked Questions')
                 ->assertSee('To be confirmed');
