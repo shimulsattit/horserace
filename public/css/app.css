@@ -320,7 +320,8 @@ main>.ad-slot{width:calc(100% - (var(--gutter)*2))}
 @media(max-width:1020px){.footer-grid{grid-template-columns:1.6fr 1fr 1fr}.footer-contact{grid-column:1/-1}}
 @media(max-width:680px){.footer-grid{grid-template-columns:1fr;gap:26px}.site-footer{padding-top:36px}.footer-about p{max-width:none}}
 
-/* Date-wise schedule filtering */
+/* Date-wise schedule filtering (schedule pages + homepage section) */
+#today-upcoming{scroll-margin-top:92px}
 .date-filter{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch;justify-content:space-between;background:#fff;border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:var(--radius);box-shadow:0 2px 10px rgba(20,60,35,.06);padding:16px;margin:0 0 26px}
 .date-filter-days{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
 .date-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:74px;padding:8px 12px;border:2px solid var(--green);border-radius:12px;background:var(--cream);color:var(--green);text-decoration:none;font-family:Arial,sans-serif;line-height:1.25}

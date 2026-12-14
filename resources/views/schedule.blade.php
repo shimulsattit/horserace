@@ -40,33 +40,7 @@
         <a class="chip {{ $country === 'US' ? 'chip-active' : '' }}" href="{{ route('schedule.us', $selectedDate ? ['date' => $selectedDate->toDateString()] : []) }}">US</a>
     </div>
 
-    <div class="date-filter" aria-label="Filter schedule by date">
-        <div class="date-filter-days">
-            <a class="date-chip {{ !$selectedDate ? 'date-chip-active' : '' }}" href="{{ route($routeName) }}">All upcoming</a>
-            @foreach ($dateOptions as $option)
-                @php
-                    $isActive = $selectedDate && $selectedDate->toDateString() === $option->toDateString();
-                    $label = $option->isSameDay($today) ? 'Today'
-                        : ($option->isSameDay($today->copy()->addDay()) ? 'Tomorrow' : $option->format('D j M'));
-                @endphp
-                <a class="date-chip {{ $isActive ? 'date-chip-active' : '' }}"
-                   @if ($isActive) aria-current="date" @endif
-                   href="{{ route($routeName, ['date' => $option->toDateString()]) }}">
-                    <span class="date-chip-label">{{ $label }}</span>
-                    <span class="date-chip-sub">{{ $option->format('j M') }}</span>
-                </a>
-            @endforeach
-        </div>
-        <form class="date-picker" method="get" action="{{ route($routeName) }}">
-            <label for="schedule-date">Pick a date</label>
-            <input type="date" id="schedule-date" name="date"
-                   value="{{ $selectedDate?->toDateString() }}">
-            <button class="btn btn-primary date-picker-btn" type="submit">Show</button>
-            @if ($selectedDate)
-                <a class="date-clear" href="{{ route($routeName) }}">Clear date</a>
-            @endif
-        </form>
-    </div>
+    @include('partials.date-filter', ['filterRoute' => $routeName, 'selectedDate' => $selectedDate, 'dateOptions' => $dateOptions, 'today' => $today])
 
     @if ($selectedDate)
         <h2>Racing on {{ $selectedDate->format('l j F Y') }}{{ $country ? ' in the ' . ($country === 'UK' ? 'UK' : 'US') : '' }}</h2>

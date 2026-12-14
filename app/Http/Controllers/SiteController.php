@@ -14,7 +14,7 @@ use Illuminate\View\View;
 
 class SiteController extends Controller
 {
-    public function home(): View
+    public function home(Request $request): View
     {
         // Public schedule shows only real synced meetings (api_meetings),
         // never seeded demo events. Safin, 2026-12-12: no demo data.
@@ -48,10 +48,28 @@ class SiteController extends Controller
         $ukEvents = $manualUpcoming->where('country_code', 'UK')->take(2)->values();
         $usEvents = $manualUpcoming->where('country_code', 'US')->take(2)->values();
 
+        // Date filter for the "Today & Upcoming Races" section only;
+        // the rest of the homepage is unchanged. Same rules as the
+        // schedule pages: each event's own timezone, multi-day
+        // festivals on every day they run.
+        $selectedDate = $this->parseScheduleDate($request->query('date'));
+        if ($selectedDate) {
+            $dateEvents = $this->manualEventsOnDate(null, $selectedDate);
+            $dateMeetings = $this->meetingsOnDate(null, $selectedDate);
+            [$previousDate, $nextDate] = $this->nearestScheduleDates(null, $selectedDate);
+        } else {
+            $dateEvents = $dateMeetings = collect();
+            $previousDate = $nextDate = null;
+        }
+        $today = now('Europe/London')->startOfDay();
+        $dateOptions = collect(range(0, 6))->map(fn (int $i) => $today->copy()->addDays($i));
+
         return view('home', compact(
             'upcoming', 'uk', 'us', 'guides', 'fixtures',
             'soonEvents', 'ukSoon', 'usSoon', 'hasTodayMeetings',
-            'upcomingEvents', 'ukEvents', 'usEvents'
+            'upcomingEvents', 'ukEvents', 'usEvents',
+            'selectedDate', 'dateEvents', 'dateMeetings',
+            'dateOptions', 'today', 'previousDate', 'nextDate'
         ));
     }
 

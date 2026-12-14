@@ -3,6 +3,12 @@
 @section('title', config('seo.pages.home.title'))
 @section('meta_description', config('seo.pages.home.meta'))
 @section('meta_keywords', config('seo.pages.home.keyword'))
+{{-- Date-filtered homepage URLs (?date=…) are shareable but must not
+     be indexed as duplicate homepages. --}}
+@section('canonical', route('home'))
+@if (!empty($selectedDate))
+    @section('robots', 'noindex, follow')
+@endif
 
 @section('content')
 @php $heroImage = \App\Http\Controllers\AdminSettingsController::heroImageUrl(); @endphp
@@ -37,12 +43,41 @@
     <p>New to racing? Start with our <a href="{{ route('guides') }}">beginner-friendly guides</a>, then check the <a href="{{ route('schedule.uk') }}">UK schedule</a> or <a href="{{ route('schedule.us') }}">US schedule</a> for meetings near you. We do not publish betting tips or odds; this site is for racegoers and viewers.</p>
 </section>
 
-<section class="container section">
+<section class="container section" id="today-upcoming">
     <div class="section-head">
         <h2>Today &amp; Upcoming Races</h2>
-        <a href="{{ route('schedule') }}">Full schedule →</a>
+        <a href="{{ route('schedule', !empty($selectedDate) ? ['date' => $selectedDate->toDateString()] : []) }}">Full schedule →</a>
     </div>
-    @if ($soonEvents->isNotEmpty() || $upcoming->isNotEmpty())
+    @include('partials.date-filter', ['filterRoute' => 'home', 'selectedDate' => $selectedDate ?? null, 'dateOptions' => $dateOptions, 'today' => $today, 'anchor' => 'today-upcoming', 'pickerId' => 'home-date'])
+    @if (!empty($selectedDate))
+        <p class="section-note">Racing on {{ $selectedDate->format('l j F Y') }} — start times shown in each racecourse's local time.</p>
+        @if ($dateEvents->isNotEmpty() || $dateMeetings->isNotEmpty())
+            <div class="card-grid">
+                @foreach ($dateEvents as $event)
+                    @include('partials.event-card', ['event' => $event])
+                @endforeach
+                @foreach ($dateMeetings as $event)
+                    @include('partials.meeting-card', ['meeting' => $event])
+                @endforeach
+            </div>
+        @else
+            <div class="empty-state">
+                <svg class="empty-state-pattern" viewBox="0 0 640 640" aria-hidden="true"><g fill="none" stroke="#c9a227" stroke-opacity=".45" stroke-width="3"><ellipse cx="560" cy="600" rx="460" ry="300"/><ellipse cx="560" cy="600" rx="340" ry="215"/><ellipse cx="560" cy="600" rx="225" ry="135"/></g></svg>
+                <p class="empty-state-icon" aria-hidden="true">🏇</p>
+                <h3>No racing listed for {{ $selectedDate->format('l j F Y') }}</h3>
+                <p>We have no meetings or events on this date yet. Schedules are updated daily, so check a nearby date or browse all upcoming racing.</p>
+                <div class="empty-state-actions">
+                    @if (!empty($previousDate))
+                        <a class="btn btn-secondary" href="{{ route('home', ['date' => $previousDate->toDateString()]) }}#today-upcoming">← {{ $previousDate->format('D j M Y') }}</a>
+                    @endif
+                    @if (!empty($nextDate))
+                        <a class="btn btn-primary" href="{{ route('home', ['date' => $nextDate->toDateString()]) }}#today-upcoming">{{ $nextDate->format('D j M Y') }} →</a>
+                    @endif
+                    <a class="btn btn-secondary" href="{{ route('home') }}#today-upcoming">All upcoming</a>
+                </div>
+            </div>
+        @endif
+    @elseif ($soonEvents->isNotEmpty() || $upcoming->isNotEmpty())
         <p class="section-note">{{ $hasTodayMeetings
             ? "Today's meetings and what's coming next — start times shown in each racecourse's local time."
             : "The next meetings on the calendar — start times shown in each racecourse's local time." }}</p>

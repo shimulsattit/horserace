@@ -66,6 +66,41 @@ class ScheduleDateFilterTest extends TestCase
             ->assertSee('/uk/schedule?date='.$start->toDateString(), false);
     }
 
+    public function test_homepage_date_filter_shows_only_that_date_and_is_noindex(): void
+    {
+        $start = Carbon::now('America/New_York')->addDays(3)->setTime(20, 0);
+        $this->makeEvent('Homepage Evening Meeting', 'home-evening', 'US', 'America/New_York', $start);
+        $this->makeEvent('Homepage Other Meeting', 'home-other', 'UK', 'Europe/London',
+            Carbon::now('Europe/London')->addDays(5)->setTime(13, 0));
+
+        $date = $start->toDateString();
+
+        $this->get('/?date='.$date)->assertOk()
+            ->assertSee('Homepage Evening Meeting')
+            ->assertDontSee('Homepage Other Meeting')
+            ->assertSee('noindex, follow')
+            ->assertSee('rel="canonical" href="'.url('/').'"', false)
+            ->assertSee('Today &amp; Upcoming Races', false);
+
+        // Plain homepage keeps the filter UI and stays indexable.
+        $this->get('/')->assertOk()
+            ->assertSee('All upcoming')->assertSee('Today')->assertSee('Tomorrow')
+            ->assertSee('type="date"', false)
+            ->assertDontSee('noindex');
+    }
+
+    public function test_homepage_empty_date_shows_empty_state_with_nearest_dates(): void
+    {
+        $start = Carbon::now('Europe/London')->addDays(4)->setTime(13, 0);
+        $this->makeEvent('Homepage Nearest Meeting', 'home-nearest', 'UK', 'Europe/London', $start);
+
+        $empty = Carbon::now('Europe/London')->addDays(2)->toDateString();
+
+        $this->get('/?date='.$empty)->assertOk()
+            ->assertSee('No racing listed for')
+            ->assertSee('/?date='.$start->toDateString(), false);
+    }
+
     public function test_schedule_shows_date_buttons_picker_and_invalid_date_is_ignored(): void
     {
         $this->get('/schedule')->assertOk()
